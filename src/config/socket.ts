@@ -8,7 +8,11 @@ let io: Server | null = null;
 export const initSocket = (server: HttpServer): Server => {
   io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_BASE_URL || 'http://localhost:3000',
+      origin(origin, callback) {
+        const site = process.env.FRONTEND_BASE_URL || 'http://localhost:3000';
+        // Native iOS and Android clients do not send an Origin header.
+        callback(null, !origin || origin === site);
+      },
       methods: ['GET', 'POST', 'PUT', 'DELETE'],
       credentials: true,
     },

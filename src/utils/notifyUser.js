@@ -35,7 +35,7 @@ export async function pushNotification({
 		// Socket unavailable in scripts/tests
 	}
 
-	// Native push to the iOS app (no-op until APNs is configured)
+	// Native push: APNs on iPhone, FCM on Android. Skipped until that platform's keys are set.
 	sendNativePush(recipientId, {
 		title: titleForType(notificationType),
 		body: message,

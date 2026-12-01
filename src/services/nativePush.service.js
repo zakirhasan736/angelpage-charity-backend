@@ -1,14 +1,13 @@
 /**
- * Native push for the iOS app (APNs, token-based auth over HTTP/2).
+ * Native push for the phone apps.
+ * iOS uses APNs. Android uses FCM HTTP v1. Each platform is skipped on its
+ * own when its keys are missing, so the website keeps working.
  *
- * Configure with:
- *   APNS_KEY_ID      Key ID of the .p8 key (Apple Developer → Keys)
- *   APNS_TEAM_ID     Apple Team ID
- *   APNS_BUNDLE_ID   App bundle id, e.g. org.angelpage.app (the apns-topic)
- *   APNS_PRIVATE_KEY Contents of the .p8 file (\n escapes allowed)
- * Without these, sending is skipped silently so the web keeps working.
- * Device environment ("sandbox" for Xcode debug builds, "production" for
- * TestFlight/App Store) is stored per token and picks the APNs host.
+ * APNs:
+ *   APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID (com.angelpage), APNS_PRIVATE_KEY
+ * FCM:
+ *   FCM_SERVICE_ACCOUNT  service-account JSON (private_key newlines as \n)
+ *   FCM_PROJECT_ID       optional if the JSON includes project_id
  */
 import http2 from "node:http2";
 import jwt from "jsonwebtoken";
@@ -79,15 +78,98 @@ const sendOne = (device, body) =>
 		req.end(JSON.stringify(body));
 	});
 
+const fcmCfg = () => {
+	let account = null;
+	if (process.env.FCM_SERVICE_ACCOUNT) {
+		try {
+			account = JSON.parse(process.env.FCM_SERVICE_ACCOUNT);
+		} catch {
+			account = null;
+		}
+	}
+	return {
+		projectId: process.env.FCM_PROJECT_ID || account?.project_id,
+		account,
+	};
+};
+
+export const fcmConfigured = () => {
+	const c = fcmCfg();
+	return Boolean(c.projectId && c.account?.client_email && c.account?.private_key);
+};
+
+let fcmCached = { token: "", at: 0 };
+const fcmAccessToken = async () => {
+	if (fcmCached.token && Date.now() - fcmCached.at < 50 * 60 * 1000) return fcmCached.token;
+	const { account } = fcmCfg();
+	const now = Math.floor(Date.now() / 1000);
+	const assertion = jwt.sign(
+		{
+			iss: account.client_email,
+			scope: "https://www.googleapis.com/auth/firebase.messaging",
+			aud: "https://oauth2.googleapis.com/token",
+			iat: now,
+			exp: now + 3600,
+		},
+		account.private_key,
+		{ algorithm: "RS256" },
+	);
+	const response = await fetch("https://oauth2.googleapis.com/token", {
+		method: "POST",
+		headers: { "Content-Type": "application/x-www-form-urlencoded" },
+		body: new URLSearchParams({
+			grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+			assertion,
+		}),
+	});
+	const json = await response.json();
+	if (!json.access_token) throw new Error("FCM auth failed");
+	fcmCached = { token: json.access_token, at: Date.now() };
+	return json.access_token;
+};
+
+const sendFcm = async (device, msg) => {
+	const { projectId } = fcmCfg();
+	const data = {};
+	Object.entries(msg.data || {}).forEach(([key, value]) => {
+		if (value != null) data[key] = String(value);
+	});
+	const response = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${await fcmAccessToken()}`,
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			message: {
+				token: device.token,
+				notification: {
+					title: msg.title || "Angelpage",
+					body: String(msg.body).slice(0, 240),
+				},
+				data,
+				android: { priority: "HIGH" },
+			},
+		}),
+	});
+	return { status: response.status, data: await response.text() };
+};
+
 /**
- * Send an alert to every iOS device of a user. Never throws.
+ * Send an alert to every registered iPhone and Android for this user. Never throws.
  * @param {string} userId
  * @param {{ title?: string, body: string, data?: Record<string, unknown>, badge?: number }} msg
  */
 export async function sendNativePush(userId, msg) {
-	if (!userId || !msg?.body || !nativePushConfigured()) return { sent: 0 };
+	if (!userId || !msg?.body) return { sent: 0 };
+	const apns = nativePushConfigured();
+	const fcm = fcmConfigured();
+	if (!apns && !fcm) return { sent: 0 };
 	try {
-		const devices = await DeviceToken.find({ userId: String(userId), platform: "ios" }).lean();
+		const devices = await DeviceToken.find({
+			userId: String(userId),
+			platform: { $in: ["ios", "android"] },
+		}).lean();
 		if (!devices.length) return { sent: 0 };
 		const payload = {
 			aps: {
@@ -100,9 +182,18 @@ export async function sendNativePush(userId, msg) {
 		};
 		let sent = 0;
 		for (const d of devices) {
+			if (d.platform === "android") {
+				if (!fcm) continue;
+				const r = await sendFcm(d, msg);
+				if (r.status === 200) sent += 1;
+				if (r.status === 404 && /UNREGISTERED|NOT_FOUND/.test(r.data)) {
+					await DeviceToken.deleteOne({ _id: d._id });
+				}
+				continue;
+			}
+			if (!apns) continue;
 			const r = await sendOne(d, payload);
 			if (r.status === 200) sent += 1;
-			// 410 Unregistered / 400 BadDeviceToken: the app was deleted or the token rotated
 			if (r.status === 410 || (r.status === 400 && /BadDeviceToken|DeviceTokenNotForTopic/.test(r.data))) {
 				await DeviceToken.deleteOne({ _id: d._id });
 			}
