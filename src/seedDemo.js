@@ -1,7 +1,7 @@
 /**
  * Sample content so the site never looks empty:
  *   - 66 products, 6 in each of the 11 shop categories
- *   - 30 events across 20+ topics (appeals, votes, live sessions, in-person days)
+ *   - 40 events, 4 in each of 10 topics (appeals, votes, live sessions, in-person days)
  *   - 9 reels
  *
  *   npm run seed:demo            add or refresh the samples
