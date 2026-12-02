@@ -44,7 +44,7 @@ const slugify = (text) =>
 		.replace(/[\s_-]+/g, "-")
 		.replace(/^-+|-+$/g, "");
 
-const getAuthorProfile = async (authorId, authorRole) => {
+export const getAuthorProfile = async (authorId, authorRole) => {
 	switch (authorRole) {
 		case "USER":
 			return User.findById(authorId).select("firstName lastName profileImage");
@@ -59,7 +59,7 @@ const getAuthorProfile = async (authorId, authorRole) => {
 	}
 };
 
-const authorDisplayName = (profile, role) => {
+export const authorDisplayName = (profile, role) => {
 	if (!profile) return "Angelpage";
 	if (role === "CHARITY") return profile.charityName || profile.firstName || "Charity";
 	return `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "Creator";
