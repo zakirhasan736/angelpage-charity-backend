@@ -12,6 +12,13 @@ import {
 	deleteGalleryItem,
 	importGalleryItems,
 } from "./gallery.controller.js";
+import {
+	toggleLike,
+	getMyLikes,
+	listComments,
+	addComment,
+	removeComment,
+} from "./galleryEngagement.controller.js";
 
 const router = Router();
 const upload = multer({
@@ -20,6 +27,14 @@ const upload = multer({
 });
 
 router.get("/", getPublishedGallery);
+
+// Likes and comments: anyone can read them; liking and commenting need an account.
+const ANY_ACCOUNT = ["USER", "CHARITY", "CHARITY_STAFF", "ADMIN"];
+router.get("/likes/mine", authMiddleware(ANY_ACCOUNT), getMyLikes);
+router.post("/:id/like", authMiddleware(ANY_ACCOUNT), toggleLike);
+router.get("/:id/comments", listComments);
+router.post("/:id/comments", authMiddleware(ANY_ACCOUNT), addComment);
+router.delete("/:id/comments/:commentId", authMiddleware(ANY_ACCOUNT), removeComment);
 router.get("/slug/:slug", getGalleryBySlug);
 
 router.get(
