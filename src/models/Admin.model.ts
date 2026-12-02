@@ -11,6 +11,7 @@ interface IAddress {
 	city: string;
 	country: string;
 	postcode: string;
+	state?: string;
 }
 
 // Interface for Payment Method — billing metadata only (no PAN/CVV)
@@ -55,6 +56,8 @@ const addressSchema = new Schema<IAddress>({
 	city: { type: String, required: true },
 	country: { type: String, required: true },
 	postcode: { type: String, required: true },
+	// US state / province (optional; UK addresses leave it blank)
+	state: { type: String, default: "" },
 });
 // Payment Method Schema — never store card numbers or CVV
 const paymentMethodSchema = new Schema<IPaymentMethod>({

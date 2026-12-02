@@ -10,6 +10,7 @@ interface IAddress {
 	city: string;
 	country: string;
 	postcode: string;
+	state?: string;
 }
 
 interface IPaymentMethod {
@@ -87,6 +88,8 @@ const addressSchema = new Schema<IAddress>({
 	city: { type: String, required: true },
 	country: { type: String, required: true },
 	postcode: { type: String, required: true },
+	// US state / province (optional; UK addresses leave it blank)
+	state: { type: String, default: "" },
 });
 
 // Payment method schema — billing metadata only (no PAN/CVV)
