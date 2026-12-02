@@ -76,6 +76,7 @@ import http from 'http';
 import cors from 'cors';
 import bodyParser from 'body-parser';
 import connectDB from './config/database';
+import { ensureDemoContent } from './utils/demoContent';
 import routes from './routes';
 import errorHandler from './middlewares/error.middleware';
 import productsRoutes from './api/products/products.routes.js';
@@ -137,8 +138,12 @@ app.use(
 	writeRateLimiter
 );
 
-// ✅ Connect to MongoDB
-connectDB();
+// ✅ Connect to MongoDB, then keep the sample events/reels in the database
+// (runs in the background; DEMO_CONTENT=off turns it off)
+connectDB()
+	.then(() => ensureDemoContent())
+	.then(result => console.log('Demo content:', JSON.stringify(result)))
+	.catch(err => console.error('Demo content sync failed:', err));
 
 // ✅ Setup Socket.IO (messaging, notifications, real-time events)
 initSocket(server);
