@@ -362,6 +362,35 @@ export const getStorefrontData = async (req, res) => {
 	}
 };
 
+/** Lean storefront URLs for the sitemap. Skips the public charity directory payload. */
+export const getCharitySitemap = async (req, res) => {
+	try {
+		const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 5000));
+		const page = Math.max(1, Number(req.query.page) || 1);
+		const filter = { storefrontId: { $exists: true, $nin: [null, ""] } };
+		const total = await Charity.countDocuments(filter);
+		const charities = await Charity.find(filter)
+			.select("storefrontId updatedAt")
+			.sort({ updatedAt: -1, _id: 1 })
+			.skip((page - 1) * limit)
+			.limit(limit)
+			.lean();
+
+		return res.status(200).json({
+			charities: charities.map((charity) => ({
+				storefrontId: charity.storefrontId,
+				updatedAt: charity.updatedAt,
+			})),
+			total,
+			page,
+			pages: Math.max(1, Math.ceil(total / limit) || 1),
+		});
+	} catch (error) {
+		console.error("Error building charity sitemap:", error);
+		return res.status(500).json({ message: "Failed to build charity sitemap." });
+	}
+};
+
 // Get Charities with Pagination and Search
 export const getCharityList = async (req, res) => {
 	try {

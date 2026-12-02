@@ -19,6 +19,7 @@ import {
 	getCharityAdminInfo,
 	updateCharityAdminInfo,
 	getCharityList,
+	getCharitySitemap,
 	getCharityDetails,
 	onBoarding,
 	uploadMiddleware, 
@@ -78,6 +79,7 @@ router.put("/profile/payments/:paymentId", authMiddleware(), validatePaymentMeth
 router.delete("/profile/payments/:paymentId", authMiddleware(), deletePayment);
 
 router.get("/charities", getCharityList);
+router.get("/sitemap", getCharitySitemap);
 
 router.get("/charities/:charityid", getCharityDetails);
 
