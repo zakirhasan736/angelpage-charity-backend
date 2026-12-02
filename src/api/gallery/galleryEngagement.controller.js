@@ -30,6 +30,7 @@ const findPublished = async (id) => {
 
 const publicComment = (c) => ({
 	_id: c._id,
+	authorId: c.authorId,
 	body: c.body,
 	authorName: c.authorName,
 	authorAvatar: c.authorAvatar,
