@@ -150,7 +150,7 @@ export const createOrder = async (req, res) => {
 			}
 
 			const listing = await Product.findById(product.productId).select(
-				"seller charity weight dimensions sellerSharePercent fulfillmentType sellAreas price status isArchived stockRemaining quantity checkoutMode name",
+				"seller charity weight dimensions sellerSharePercent fulfillmentType sellAreas price status isArchived stockRemaining quantity checkoutMode name isDemo",
 			);
 			if (!listing) {
 				return res.status(400).json({
@@ -159,6 +159,10 @@ export const createOrder = async (req, res) => {
 			}
 			if (listing.status !== "LIVE" || listing.isArchived) {
 				return res.status(400).json({ error: `"${listing.name}" is no longer available.` });
+			}
+			// Sample listings (demo seed) look like real items but are never for sale.
+			if (listing.isDemo) {
+				return res.status(400).json({ error: `"${listing.name}" is coming soon and can't be bought yet.` });
 			}
 			if (listing.checkoutMode === "ebay_redirect" || listing.checkoutMode === "affiliate_redirect") {
 				return res.status(400).json({ error: `"${listing.name}" is sold on the partner site, not through Angelpage checkout.` });
