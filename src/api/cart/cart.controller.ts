@@ -26,7 +26,7 @@ export const addProductOnCart = async (req: Request, res: Response) => {
 
 		if (product.isDemo) {
 			return res.status(400).json({
-				error: "This is a sample listing and can't be bought.",
+				error: "This item is coming soon and can't be bought yet.",
 				code: "DEMO_PRODUCT",
 			});
 		}
