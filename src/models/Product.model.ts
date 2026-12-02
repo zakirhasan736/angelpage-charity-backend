@@ -52,6 +52,8 @@ export interface IProduct extends Document {
 	source?: "angelpage" | "ebay_sync" | "ebay_affiliate" | "shopify_sync" | "woocommerce_sync" | "scrape_sync";
 	checkoutMode?: "stripe" | "ebay_redirect" | "affiliate_redirect";
 	isPromoted?: boolean;
+	/** Sample listing from `npm run seed:demo`: shown with a label, never sold. */
+	isDemo?: boolean;
 	crossPost?: Record<string, boolean>;
 	socialPosting?: {
 		facebook: boolean;
@@ -147,6 +149,7 @@ const productSchema = new Schema<IProduct>(
 			default: "stripe",
 		},
 		isPromoted: { type: Boolean, default: false },
+		isDemo: { type: Boolean, default: false, index: true },
 		// post this listing to the seller's/charity's own connected accounts when it goes live
 		crossPost: {
 			facebook: { type: Boolean, default: true },

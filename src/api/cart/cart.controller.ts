@@ -18,10 +18,17 @@ export const addProductOnCart = async (req: Request, res: Response) => {
 
 	try {
 		const product = await Product.findById(productId).select(
-			"checkoutMode affiliateUrl ebayAffiliateUrl name",
+			"checkoutMode affiliateUrl ebayAffiliateUrl name isDemo",
 		);
 		if (!product) {
 			return res.status(404).json({ error: "Product not found." });
+		}
+
+		if (product.isDemo) {
+			return res.status(400).json({
+				error: "This is a sample listing and can't be bought.",
+				code: "DEMO_PRODUCT",
+			});
 		}
 
 		if (

@@ -1,0 +1,1124 @@
+[
+ {
+  "slug": "demo-women-floral-wrap-midi-dress",
+  "name": "Floral wrap midi dress",
+  "brand": "Willow Lane",
+  "category": "Women",
+  "subcategory": "Dresses",
+  "condition": "Like new",
+  "price": 48,
+  "size": "M",
+  "material": "Viscose",
+  "color": "Rose floral",
+  "description": "Flowing wrap dress with a tie waist and ruffled hem. Worn twice.",
+  "images": [
+   "/demo/products/demo-women-floral-wrap-midi-dress-1.webp",
+   "/demo/products/demo-women-floral-wrap-midi-dress-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-women-belted-trench-coat",
+  "name": "Belted trench coat",
+  "brand": "Harbour & Row",
+  "category": "Women",
+  "subcategory": "Trench Coats",
+  "condition": "Very good",
+  "price": 95,
+  "size": "S",
+  "material": "Cotton gabardine",
+  "color": "Stone",
+  "description": "Classic double-breasted trench, cleaned and pressed. Belt included.",
+  "images": [
+   "/demo/products/demo-women-belted-trench-coat-1.webp",
+   "/demo/products/demo-women-belted-trench-coat-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-women-pleated-midi-skirt",
+  "name": "Pleated midi skirt",
+  "brand": "Maison Pell",
+  "category": "Women",
+  "subcategory": "Skirts",
+  "condition": "Like new",
+  "price": 36,
+  "size": "M",
+  "material": "Satin",
+  "color": "Black",
+  "description": "Swishy knife-pleat midi skirt with an elastic back waist.",
+  "images": [
+   "/demo/products/demo-women-pleated-midi-skirt-1.webp",
+   "/demo/products/demo-women-pleated-midi-skirt-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-women-chunky-knit-cardigan",
+  "name": "Chunky knit cardigan",
+  "brand": "Kindred Studio",
+  "category": "Women",
+  "subcategory": "Knitwear",
+  "condition": "Good",
+  "price": 28,
+  "size": "M",
+  "material": "Wool blend",
+  "color": "Cream",
+  "description": "Soft cable-knit cardigan. Light pilling under the arms.",
+  "images": [
+   "/demo/products/demo-women-chunky-knit-cardigan-1.webp",
+   "/demo/products/demo-women-chunky-knit-cardigan-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-women-high-rise-wide-leg-jeans",
+  "name": "High-rise wide-leg jeans",
+  "brand": "Northbound Denim",
+  "category": "Women",
+  "subcategory": "Jeans",
+  "condition": "Very good",
+  "price": 40,
+  "size": "28",
+  "material": "Cotton denim",
+  "color": "Dark indigo",
+  "description": "Rigid denim, high rise, full-length wide leg. No fading.",
+  "images": [
+   "/demo/products/demo-women-high-rise-wide-leg-jeans-1.webp",
+   "/demo/products/demo-women-high-rise-wide-leg-jeans-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-women-satin-wrap-blouse",
+  "name": "Satin wrap blouse",
+  "brand": "Willow Lane",
+  "category": "Women",
+  "subcategory": "Tops",
+  "condition": "New with tags",
+  "price": 32,
+  "size": "S",
+  "material": "Satin",
+  "color": "Pearl white",
+  "description": "Relaxed satin blouse, never worn, tags still on.",
+  "images": [
+   "/demo/products/demo-women-satin-wrap-blouse-1.webp",
+   "/demo/products/demo-women-satin-wrap-blouse-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-oxford-button-down-shirt",
+  "name": "Oxford button-down shirt",
+  "brand": "Calder & Co.",
+  "category": "Men",
+  "subcategory": "Shirts",
+  "condition": "Very good",
+  "price": 26,
+  "size": "L",
+  "material": "Cotton oxford",
+  "color": "Pale blue",
+  "description": "Everyday Oxford with a button-down collar. Collar and cuffs are clean.",
+  "images": [
+   "/demo/products/demo-men-oxford-button-down-shirt-1.webp",
+   "/demo/products/demo-men-oxford-button-down-shirt-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-slim-chino-trousers",
+  "name": "Slim chino trousers",
+  "brand": "Calder & Co.",
+  "category": "Men",
+  "subcategory": "Trousers",
+  "condition": "Like new",
+  "price": 30,
+  "size": "32/32",
+  "material": "Stretch cotton",
+  "color": "Khaki",
+  "description": "Tapered chinos, hemmed once to a 32 leg.",
+  "images": [
+   "/demo/products/demo-men-slim-chino-trousers-1.webp",
+   "/demo/products/demo-men-slim-chino-trousers-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-belted-wool-overcoat",
+  "name": "Belted wool overcoat",
+  "brand": "Harbour & Row",
+  "category": "Men",
+  "subcategory": "Coats",
+  "condition": "Very good",
+  "price": 120,
+  "size": "M",
+  "material": "Wool blend",
+  "color": "Black",
+  "description": "Long belted overcoat, fully lined. Dry-cleaned before listing.",
+  "images": [
+   "/demo/products/demo-men-belted-wool-overcoat-1.webp",
+   "/demo/products/demo-men-belted-wool-overcoat-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-straight-leg-jeans-two-pairs",
+  "name": "Straight-leg jeans, two pairs",
+  "brand": "Northbound Denim",
+  "category": "Men",
+  "subcategory": "Jeans",
+  "condition": "Good",
+  "price": 45,
+  "size": "34/32",
+  "material": "Cotton denim",
+  "color": "Light and mid wash",
+  "description": "Two pairs sold together. Some honest fading on the thighs.",
+  "images": [
+   "/demo/products/demo-men-straight-leg-jeans-two-pairs-1.webp",
+   "/demo/products/demo-men-straight-leg-jeans-two-pairs-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-denim-trucker-jacket",
+  "name": "Denim trucker jacket",
+  "brand": "Northbound Denim",
+  "category": "Men",
+  "subcategory": "Jackets",
+  "condition": "Very good",
+  "price": 52,
+  "size": "M",
+  "material": "Cotton denim",
+  "color": "Mid wash",
+  "description": "Classic trucker with chest pockets. Broken in, no damage.",
+  "images": [
+   "/demo/products/demo-men-denim-trucker-jacket-1.webp",
+   "/demo/products/demo-men-denim-trucker-jacket-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-men-breton-stripe-tee",
+  "name": "Breton stripe tee",
+  "brand": "Seabright",
+  "category": "Men",
+  "subcategory": "Shirts",
+  "condition": "Like new",
+  "price": 18,
+  "size": "L",
+  "material": "Organic cotton",
+  "color": "Red stripe",
+  "description": "Heavyweight striped tee. Washed cold, no shrinkage.",
+  "images": [
+   "/demo/products/demo-men-breton-stripe-tee-1.webp",
+   "/demo/products/demo-men-breton-stripe-tee-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-ruffle-trim-baby-romper",
+  "name": "Ruffle-trim baby romper",
+  "brand": "Little Acorn",
+  "category": "Children",
+  "subcategory": "Clothing",
+  "condition": "Like new",
+  "price": 12,
+  "size": "6-9m",
+  "material": "Organic cotton",
+  "color": "Peach",
+  "description": "Snap-crotch romper with a ruffle collar, washed once.",
+  "images": [
+   "/demo/products/demo-children-ruffle-trim-baby-romper-1.webp",
+   "/demo/products/demo-children-ruffle-trim-baby-romper-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-puddle-proof-raincoat",
+  "name": "Puddle-proof raincoat",
+  "brand": "Little Acorn",
+  "category": "Children",
+  "subcategory": "Clothing",
+  "condition": "Very good",
+  "price": 22,
+  "size": "4-5y",
+  "material": "Recycled nylon",
+  "color": "Sunshine yellow",
+  "description": "Fully waterproof with a snug hood. Boots not included.",
+  "images": [
+   "/demo/products/demo-children-puddle-proof-raincoat-1.webp",
+   "/demo/products/demo-children-puddle-proof-raincoat-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-denim-dungarees",
+  "name": "Denim dungarees",
+  "brand": "Pip & Bramble",
+  "category": "Children",
+  "subcategory": "Clothing",
+  "condition": "Good",
+  "price": 16,
+  "size": "3-4y",
+  "material": "Cotton denim",
+  "color": "Dark blue",
+  "description": "Adjustable straps, lots of wear left. Small mark on one knee.",
+  "images": [
+   "/demo/products/demo-children-denim-dungarees-1.webp",
+   "/demo/products/demo-children-denim-dungarees-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-first-canvas-trainers",
+  "name": "First canvas trainers",
+  "brand": "",
+  "category": "Children",
+  "subcategory": "Shoes",
+  "condition": "Very good",
+  "price": 14,
+  "size": "US 4 toddler",
+  "material": "Canvas",
+  "color": "White",
+  "description": "Lace-up canvas trainers for first walkers. Hardly worn.",
+  "images": [
+   "/demo/products/demo-children-first-canvas-trainers-1.webp",
+   "/demo/products/demo-children-first-canvas-trainers-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-little-explorer-backpack",
+  "name": "Little explorer backpack",
+  "brand": "Pip & Bramble",
+  "category": "Children",
+  "subcategory": "Accessories",
+  "condition": "Like new",
+  "price": 14,
+  "size": "One size",
+  "material": "Polyester",
+  "color": "Sky blue",
+  "description": "Nursery-size backpack with padded straps.",
+  "images": [
+   "/demo/products/demo-children-little-explorer-backpack-1.webp",
+   "/demo/products/demo-children-little-explorer-backpack-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-children-chunky-knit-jumper",
+  "name": "Chunky knit jumper",
+  "brand": "Little Acorn",
+  "category": "Children",
+  "subcategory": "Clothing",
+  "condition": "Very good",
+  "price": 15,
+  "size": "5-6y",
+  "material": "Cotton knit",
+  "color": "Sage green",
+  "description": "Cosy crew-neck jumper, no bobbling.",
+  "images": [
+   "/demo/products/demo-children-chunky-knit-jumper-1.webp",
+   "/demo/products/demo-children-chunky-knit-jumper-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-classic-pullover-hoodie",
+  "name": "Classic pullover hoodie",
+  "brand": "",
+  "category": "Clothing",
+  "subcategory": "Tops",
+  "condition": "Very good",
+  "price": 24,
+  "size": "M",
+  "material": "Brushed cotton",
+  "color": "Heather grey",
+  "description": "Midweight hoodie with a kangaroo pocket.",
+  "images": [
+   "/demo/products/demo-clothing-classic-pullover-hoodie-1.webp",
+   "/demo/products/demo-clothing-classic-pullover-hoodie-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-oversized-puffer-jacket",
+  "name": "Oversized puffer jacket",
+  "brand": "Ridgeway",
+  "category": "Clothing",
+  "subcategory": "Jackets",
+  "condition": "Like new",
+  "price": 70,
+  "size": "M",
+  "material": "Recycled fill",
+  "color": "Black",
+  "description": "Warm, cropped puffer. Zip and poppers all work.",
+  "images": [
+   "/demo/products/demo-clothing-oversized-puffer-jacket-1.webp",
+   "/demo/products/demo-clothing-oversized-puffer-jacket-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-belted-utility-jumpsuit",
+  "name": "Belted utility jumpsuit",
+  "brand": "Common Thread",
+  "category": "Clothing",
+  "subcategory": "Jumpsuits",
+  "condition": "Very good",
+  "price": 38,
+  "size": "S",
+  "material": "Cotton twill",
+  "color": "Stone",
+  "description": "Tie-waist boiler suit with patch pockets.",
+  "images": [
+   "/demo/products/demo-clothing-belted-utility-jumpsuit-1.webp",
+   "/demo/products/demo-clothing-belted-utility-jumpsuit-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-swim-shorts",
+  "name": "Swim shorts",
+  "brand": "Seabright",
+  "category": "Clothing",
+  "subcategory": "Swimwear",
+  "condition": "New with tags",
+  "price": 20,
+  "size": "M",
+  "material": "Quick-dry polyester",
+  "color": "Red",
+  "description": "Quick-dry shorts with a mesh lining, tags on.",
+  "images": [
+   "/demo/products/demo-clothing-swim-shorts-1.webp",
+   "/demo/products/demo-clothing-swim-shorts-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-bundle-of-five-basic-tees",
+  "name": "Bundle of five basic tees",
+  "brand": "Common Thread",
+  "category": "Clothing",
+  "subcategory": "Tops",
+  "condition": "Like new",
+  "price": 25,
+  "size": "L",
+  "material": "Organic cotton",
+  "color": "Neutrals",
+  "description": "Five everyday tees in black, white and blush, sold together.",
+  "images": [
+   "/demo/products/demo-clothing-bundle-of-five-basic-tees-1.webp",
+   "/demo/products/demo-clothing-bundle-of-five-basic-tees-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-clothing-gingham-sundress",
+  "name": "Gingham sundress",
+  "brand": "Willow Lane",
+  "category": "Clothing",
+  "subcategory": "Dresses",
+  "condition": "Very good",
+  "price": 34,
+  "size": "S",
+  "material": "Cotton",
+  "color": "Pink gingham",
+  "description": "Strapless gingham dress with a smocked bodice.",
+  "images": [
+   "/demo/products/demo-clothing-gingham-sundress-1.webp",
+   "/demo/products/demo-clothing-gingham-sundress-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-suede-chelsea-boots",
+  "name": "Suede Chelsea boots",
+  "brand": "Fieldhouse",
+  "category": "Shoes",
+  "subcategory": "Boots",
+  "condition": "Very good",
+  "price": 75,
+  "size": "US 9",
+  "material": "Suede",
+  "color": "Tan",
+  "description": "Resoled last winter. Elastic sides still firm.",
+  "images": [
+   "/demo/products/demo-shoes-suede-chelsea-boots-1.webp",
+   "/demo/products/demo-shoes-suede-chelsea-boots-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-white-leather-trainers",
+  "name": "White leather trainers",
+  "brand": "Strider",
+  "category": "Shoes",
+  "subcategory": "Trainers",
+  "condition": "Good",
+  "price": 32,
+  "size": "US 10",
+  "material": "Leather",
+  "color": "White",
+  "description": "Cleaned and re-laced. Slight creasing on the toe.",
+  "images": [
+   "/demo/products/demo-shoes-white-leather-trainers-1.webp",
+   "/demo/products/demo-shoes-white-leather-trainers-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-pointed-stiletto-heels",
+  "name": "Pointed stiletto heels",
+  "brand": "Maison Pell",
+  "category": "Shoes",
+  "subcategory": "Heels",
+  "condition": "Like new",
+  "price": 44,
+  "size": "US 7",
+  "material": "Patent leather",
+  "color": "Red",
+  "description": "Worn once. 4-inch heel, cushioned insole.",
+  "images": [
+   "/demo/products/demo-shoes-pointed-stiletto-heels-1.webp",
+   "/demo/products/demo-shoes-pointed-stiletto-heels-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-strappy-flat-sandals",
+  "name": "Strappy flat sandals",
+  "brand": "Fieldhouse",
+  "category": "Shoes",
+  "subcategory": "Sandals",
+  "condition": "Very good",
+  "price": 28,
+  "size": "US 8",
+  "material": "Leather",
+  "color": "Black",
+  "description": "Two-strap sandals with a moulded footbed.",
+  "images": [
+   "/demo/products/demo-shoes-strappy-flat-sandals-1.webp",
+   "/demo/products/demo-shoes-strappy-flat-sandals-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-chunky-leather-loafers",
+  "name": "Chunky leather loafers",
+  "brand": "Calder & Co.",
+  "category": "Shoes",
+  "subcategory": "Flats",
+  "condition": "Very good",
+  "price": 50,
+  "size": "US 8",
+  "material": "Leather",
+  "color": "Black",
+  "description": "Polished lug-sole loafers, ready to wear.",
+  "images": [
+   "/demo/products/demo-shoes-chunky-leather-loafers-1.webp",
+   "/demo/products/demo-shoes-chunky-leather-loafers-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-shoes-hand-painted-wooden-clogs",
+  "name": "Hand-painted wooden clogs",
+  "brand": "Fieldhouse",
+  "category": "Shoes",
+  "subcategory": "Clogs",
+  "condition": "Good",
+  "price": 36,
+  "size": "US 8",
+  "material": "Wood",
+  "color": "Gold and red",
+  "description": "Traditional painted clogs. A keepsake as much as a shoe.",
+  "images": [
+   "/demo/products/demo-shoes-hand-painted-wooden-clogs-1.webp",
+   "/demo/products/demo-shoes-hand-painted-wooden-clogs-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-canvas-tote-with-leather-tab",
+  "name": "Canvas tote with leather tab",
+  "brand": "Carryall Co.",
+  "category": "Bags",
+  "subcategory": "Handbags",
+  "condition": "Like new",
+  "price": 22,
+  "size": "One size",
+  "material": "Heavy canvas",
+  "color": "Natural",
+  "description": "Roomy tote with an inner zip pocket.",
+  "images": [
+   "/demo/products/demo-bags-canvas-tote-with-leather-tab-1.webp",
+   "/demo/products/demo-bags-canvas-tote-with-leather-tab-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-leather-crossbody-bag",
+  "name": "Leather crossbody bag",
+  "brand": "Marlow & Finch",
+  "category": "Bags",
+  "subcategory": "Handbags",
+  "condition": "Very good",
+  "price": 65,
+  "size": "One size",
+  "material": "Leather",
+  "color": "Chocolate",
+  "description": "Adjustable strap, zip top, two inner slots.",
+  "images": [
+   "/demo/products/demo-bags-leather-crossbody-bag-1.webp",
+   "/demo/products/demo-bags-leather-crossbody-bag-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-leather-backpack",
+  "name": "Leather backpack",
+  "brand": "Ridgeway",
+  "category": "Bags",
+  "subcategory": "Backpacks",
+  "condition": "Very good",
+  "price": 58,
+  "size": "18 L",
+  "material": "Leather",
+  "color": "Navy",
+  "description": "Padded laptop sleeve fits a 14-inch laptop.",
+  "images": [
+   "/demo/products/demo-bags-leather-backpack-1.webp",
+   "/demo/products/demo-bags-leather-backpack-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-crystal-evening-clutch",
+  "name": "Crystal evening clutch",
+  "brand": "Marlow & Finch",
+  "category": "Bags",
+  "subcategory": "Clutch Bags",
+  "condition": "Like new",
+  "price": 40,
+  "size": "One size",
+  "material": "Beaded metal",
+  "color": "Gold",
+  "description": "Sparkling clutch with a hidden chain strap.",
+  "images": [
+   "/demo/products/demo-bags-crystal-evening-clutch-1.webp",
+   "/demo/products/demo-bags-crystal-evening-clutch-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-weekender-duffel-bag",
+  "name": "Weekender duffel bag",
+  "brand": "Carryall Co.",
+  "category": "Bags",
+  "subcategory": "Travel Bags",
+  "condition": "Good",
+  "price": 55,
+  "size": "40 L",
+  "material": "Canvas and leather",
+  "color": "Forest green",
+  "description": "Fits carry-on limits. Light scuffs on the base.",
+  "images": [
+   "/demo/products/demo-bags-weekender-duffel-bag-1.webp",
+   "/demo/products/demo-bags-weekender-duffel-bag-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-bags-drawstring-bucket-bag",
+  "name": "Drawstring bucket bag",
+  "brand": "Marlow & Finch",
+  "category": "Bags",
+  "subcategory": "Handbags",
+  "condition": "Very good",
+  "price": 42,
+  "size": "One size",
+  "material": "Faux leather",
+  "color": "Blush pink",
+  "description": "Soft bucket bag with adjustable straps.",
+  "images": [
+   "/demo/products/demo-bags-drawstring-bucket-bag-1.webp",
+   "/demo/products/demo-bags-drawstring-bucket-bag-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-round-tortoiseshell-sunglasses",
+  "name": "Round tortoiseshell sunglasses",
+  "brand": "Solstice",
+  "category": "Accessories",
+  "subcategory": "Sunglasses",
+  "condition": "Like new",
+  "price": 25,
+  "size": "One size",
+  "material": "Acetate",
+  "color": "Tortoise",
+  "description": "UV400 lenses, comes with a soft case.",
+  "images": [
+   "/demo/products/demo-accessories-round-tortoiseshell-sunglasses-1.webp",
+   "/demo/products/demo-accessories-round-tortoiseshell-sunglasses-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-oversized-plaid-scarf",
+  "name": "Oversized plaid scarf",
+  "brand": "Harbour & Row",
+  "category": "Accessories",
+  "subcategory": "Scarves",
+  "condition": "Very good",
+  "price": 22,
+  "size": "One size",
+  "material": "Wool blend",
+  "color": "Red plaid",
+  "description": "Generous blanket scarf, warm and soft.",
+  "images": [
+   "/demo/products/demo-accessories-oversized-plaid-scarf-1.webp",
+   "/demo/products/demo-accessories-oversized-plaid-scarf-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-leather-passport-wallet",
+  "name": "Leather passport wallet",
+  "brand": "Marlow & Finch",
+  "category": "Accessories",
+  "subcategory": "Wallets",
+  "condition": "Very good",
+  "price": 24,
+  "size": "One size",
+  "material": "Leather",
+  "color": "Brown",
+  "description": "Hand-stitched wallet with card slots.",
+  "images": [
+   "/demo/products/demo-accessories-leather-passport-wallet-1.webp",
+   "/demo/products/demo-accessories-leather-passport-wallet-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-leather-belts-set-of-three",
+  "name": "Leather belts, set of three",
+  "brand": "Calder & Co.",
+  "category": "Accessories",
+  "subcategory": "Belts",
+  "condition": "Good",
+  "price": 30,
+  "size": "M",
+  "material": "Leather",
+  "color": "Tan, olive, grey",
+  "description": "Three belts with brushed buckles, sold together.",
+  "images": [
+   "/demo/products/demo-accessories-leather-belts-set-of-three-1.webp",
+   "/demo/products/demo-accessories-leather-belts-set-of-three-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-washed-cotton-cap",
+  "name": "Washed cotton cap",
+  "brand": "Common Thread",
+  "category": "Accessories",
+  "subcategory": "Hats",
+  "condition": "Like new",
+  "price": 14,
+  "size": "Adjustable",
+  "material": "Cotton",
+  "color": "Olive",
+  "description": "Unstructured cap with an adjustable back strap.",
+  "images": [
+   "/demo/products/demo-accessories-washed-cotton-cap-1.webp",
+   "/demo/products/demo-accessories-washed-cotton-cap-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-accessories-pearl-flower-brooch",
+  "name": "Pearl flower brooch",
+  "brand": "Driftstone",
+  "category": "Accessories",
+  "subcategory": "Pins & Brooches",
+  "condition": "Very good",
+  "price": 18,
+  "size": "One size",
+  "material": "Gold-tone metal",
+  "color": "Gold",
+  "description": "Delicate flower brooch with a pearl centre.",
+  "images": [
+   "/demo/products/demo-accessories-pearl-flower-brooch-1.webp",
+   "/demo/products/demo-accessories-pearl-flower-brooch-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-dainty-gold-ring",
+  "name": "Dainty gold ring",
+  "brand": "Lumen & Lark",
+  "category": "Jewellery",
+  "subcategory": "Rings",
+  "condition": "Like new",
+  "price": 45,
+  "size": "US 6",
+  "material": "Gold vermeil",
+  "color": "Gold",
+  "description": "Fine band, no scratches.",
+  "images": [
+   "/demo/products/demo-jewellery-dainty-gold-ring-1.webp",
+   "/demo/products/demo-jewellery-dainty-gold-ring-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-coin-pendant-necklace",
+  "name": "Coin pendant necklace",
+  "brand": "Lumen & Lark",
+  "category": "Jewellery",
+  "subcategory": "Necklaces",
+  "condition": "Very good",
+  "price": 32,
+  "size": "18 in",
+  "material": "Gold plated",
+  "color": "Gold",
+  "description": "Fine chain with a textured coin pendant.",
+  "images": [
+   "/demo/products/demo-jewellery-coin-pendant-necklace-1.webp",
+   "/demo/products/demo-jewellery-coin-pendant-necklace-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-gold-hoop-earrings",
+  "name": "Gold hoop earrings",
+  "brand": "Lumen & Lark",
+  "category": "Jewellery",
+  "subcategory": "Earrings",
+  "condition": "Like new",
+  "price": 26,
+  "size": "30 mm",
+  "material": "Gold plated",
+  "color": "Gold",
+  "description": "Lightweight hoops, hinged closure.",
+  "images": [
+   "/demo/products/demo-jewellery-gold-hoop-earrings-1.webp",
+   "/demo/products/demo-jewellery-gold-hoop-earrings-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-stacking-bangles-set-of-three",
+  "name": "Stacking bangles, set of three",
+  "brand": "Driftstone",
+  "category": "Jewellery",
+  "subcategory": "Bracelets",
+  "condition": "Very good",
+  "price": 30,
+  "size": "One size",
+  "material": "Brass",
+  "color": "Gold",
+  "description": "Three slim open bangles.",
+  "images": [
+   "/demo/products/demo-jewellery-stacking-bangles-set-of-three-1.webp",
+   "/demo/products/demo-jewellery-stacking-bangles-set-of-three-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-freshwater-pearl-strands",
+  "name": "Freshwater pearl strands",
+  "brand": "Driftstone",
+  "category": "Jewellery",
+  "subcategory": "Necklaces",
+  "condition": "Very good",
+  "price": 55,
+  "size": "16 in",
+  "material": "Freshwater pearl",
+  "color": "Ivory",
+  "description": "Two knotted strands with gold-tone clasps.",
+  "images": [
+   "/demo/products/demo-jewellery-freshwater-pearl-strands-1.webp",
+   "/demo/products/demo-jewellery-freshwater-pearl-strands-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-jewellery-minimal-leather-watch",
+  "name": "Minimal leather watch",
+  "brand": "Tidewell",
+  "category": "Jewellery",
+  "subcategory": "Watches",
+  "condition": "Very good",
+  "price": 60,
+  "size": "40 mm",
+  "material": "Steel and leather",
+  "color": "Black strap",
+  "description": "New battery fitted. Keeps perfect time.",
+  "images": [
+   "/demo/products/demo-jewellery-minimal-leather-watch-1.webp",
+   "/demo/products/demo-jewellery-minimal-leather-watch-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-matte-ceramic-vases-pair",
+  "name": "Matte ceramic vases, pair",
+  "brand": "Hearth & Clay",
+  "category": "Homeware",
+  "subcategory": "Decor",
+  "condition": "Like new",
+  "price": 28,
+  "size": "30 cm",
+  "material": "Stoneware",
+  "color": "White",
+  "description": "Two hand-thrown vases, watertight glaze inside.",
+  "images": [
+   "/demo/products/demo-homeware-matte-ceramic-vases-pair-1.webp",
+   "/demo/products/demo-homeware-matte-ceramic-vases-pair-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-linen-shade-table-lamp",
+  "name": "Linen shade table lamp",
+  "brand": "Lanternwood",
+  "category": "Homeware",
+  "subcategory": "Decor",
+  "condition": "Very good",
+  "price": 40,
+  "size": "40 cm",
+  "material": "Wood and linen",
+  "color": "Natural",
+  "description": "Rewired and tested. Bulb included.",
+  "images": [
+   "/demo/products/demo-homeware-linen-shade-table-lamp-1.webp",
+   "/demo/products/demo-homeware-linen-shade-table-lamp-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-pair-of-stoneware-mugs",
+  "name": "Pair of stoneware mugs",
+  "brand": "Hearth & Clay",
+  "category": "Homeware",
+  "subcategory": "Crockery",
+  "condition": "New",
+  "price": 18,
+  "size": "350 ml",
+  "material": "Stoneware",
+  "color": "White and charcoal",
+  "description": "Dishwasher-safe mugs, never used.",
+  "images": [
+   "/demo/products/demo-homeware-pair-of-stoneware-mugs-1.webp",
+   "/demo/products/demo-homeware-pair-of-stoneware-mugs-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-textured-cushions-set-of-three",
+  "name": "Textured cushions, set of three",
+  "brand": "Lanternwood",
+  "category": "Homeware",
+  "subcategory": "Bedding",
+  "condition": "Like new",
+  "price": 30,
+  "size": "45 x 45 cm",
+  "material": "Cotton",
+  "color": "Stone and brown",
+  "description": "Feather-filled cushions with zip covers.",
+  "images": [
+   "/demo/products/demo-homeware-textured-cushions-set-of-three-1.webp",
+   "/demo/products/demo-homeware-textured-cushions-set-of-three-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-floral-china-teapot",
+  "name": "Floral china teapot",
+  "brand": "Hearth & Clay",
+  "category": "Homeware",
+  "subcategory": "Kitchenware",
+  "condition": "Very good",
+  "price": 26,
+  "size": "1 L",
+  "material": "Porcelain",
+  "color": "White floral",
+  "description": "Pours cleanly, no chips.",
+  "images": [
+   "/demo/products/demo-homeware-floral-china-teapot-1.webp",
+   "/demo/products/demo-homeware-floral-china-teapot-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-homeware-terracotta-pot-with-plant",
+  "name": "Terracotta pot with plant",
+  "brand": "Lanternwood",
+  "category": "Homeware",
+  "subcategory": "Decor",
+  "condition": "Good",
+  "price": 20,
+  "size": "15 cm",
+  "material": "Terracotta",
+  "color": "Clay",
+  "description": "Pot with drainage hole; plant included for local pickup only.",
+  "images": [
+   "/demo/products/demo-homeware-terracotta-pot-with-plant-1.webp",
+   "/demo/products/demo-homeware-terracotta-pot-with-plant-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-cloth-bound-classic-novel",
+  "name": "Cloth-bound classic novel",
+  "brand": "Fernleaf Classics",
+  "category": "Books",
+  "subcategory": "Fiction",
+  "condition": "Very good",
+  "price": 12,
+  "size": "Hardback",
+  "material": "Cloth binding",
+  "color": "Green",
+  "description": "Gilt-titled cloth hardback with a ribbon marker.",
+  "images": [
+   "/demo/products/demo-books-cloth-bound-classic-novel-1.webp",
+   "/demo/products/demo-books-cloth-bound-classic-novel-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-leather-bound-antique-books-set-of-five",
+  "name": "Leather-bound antique books, set of five",
+  "brand": "Mixed",
+  "category": "Books",
+  "subcategory": "Fiction",
+  "condition": "Good",
+  "price": 45,
+  "size": "Hardback",
+  "material": "Leather binding",
+  "color": "Brown",
+  "description": "Five antique leather-bound volumes. Spines rubbed, pages sound.",
+  "images": [
+   "/demo/products/demo-books-leather-bound-antique-books-set-of-five-1.webp",
+   "/demo/products/demo-books-leather-bound-antique-books-set-of-five-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-children-s-picture-book-bundle",
+  "name": "Children's picture book bundle",
+  "brand": "Mixed",
+  "category": "Books",
+  "subcategory": "Fiction",
+  "condition": "Like new",
+  "price": 18,
+  "size": "Bundle of 8",
+  "material": "Paper",
+  "color": "Mixed",
+  "description": "Eight picture books for ages 3 to 7, sold together.",
+  "images": [
+   "/demo/products/demo-books-children-s-picture-book-bundle-1.webp",
+   "/demo/products/demo-books-children-s-picture-book-bundle-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-paperback-fiction-bundle-12-books",
+  "name": "Paperback fiction bundle, 12 books",
+  "brand": "Mixed",
+  "category": "Books",
+  "subcategory": "Fiction",
+  "condition": "Good",
+  "price": 20,
+  "size": "Bundle",
+  "material": "Paper",
+  "color": "Mixed",
+  "description": "Twelve well-loved paperbacks, sold together.",
+  "images": [
+   "/demo/products/demo-books-paperback-fiction-bundle-12-books-1.webp",
+   "/demo/products/demo-books-paperback-fiction-bundle-12-books-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-vintage-cloth-hardbacks-set-of-four",
+  "name": "Vintage cloth hardbacks, set of four",
+  "brand": "Mixed",
+  "category": "Books",
+  "subcategory": "Fiction",
+  "condition": "Very good",
+  "price": 24,
+  "size": "Hardback",
+  "material": "Cloth binding",
+  "color": "Teal and green",
+  "description": "Four vintage hardbacks in matching cloth.",
+  "images": [
+   "/demo/products/demo-books-vintage-cloth-hardbacks-set-of-four-1.webp",
+   "/demo/products/demo-books-vintage-cloth-hardbacks-set-of-four-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-books-home-baking-cookbook",
+  "name": "Home baking cookbook",
+  "brand": "Mixed",
+  "category": "Books",
+  "subcategory": "Non-Fiction",
+  "condition": "Good",
+  "price": 10,
+  "size": "Paperback",
+  "material": "Paper",
+  "color": "Mixed",
+  "description": "Well-used baking book with a few happy splashes.",
+  "images": [
+   "/demo/products/demo-books-home-baking-cookbook-1.webp",
+   "/demo/products/demo-books-home-baking-cookbook-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-wireless-over-ear-headphones",
+  "name": "Wireless over-ear headphones",
+  "brand": "Halcyon Audio",
+  "category": "Electronics",
+  "subcategory": "Headphone",
+  "condition": "Very good",
+  "price": 70,
+  "size": "One size",
+  "material": "Aluminium and leather",
+  "color": "Bronze",
+  "description": "Noise-cancelling, 30-hour battery, case included.",
+  "images": [
+   "/demo/products/demo-electronics-wireless-over-ear-headphones-1.webp",
+   "/demo/products/demo-electronics-wireless-over-ear-headphones-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-unlocked-smartphone-128-gb",
+  "name": "Unlocked smartphone, 128 GB",
+  "brand": "",
+  "category": "Electronics",
+  "subcategory": "Phones",
+  "condition": "Very good",
+  "price": 180,
+  "size": "6.1 in",
+  "material": "Glass and aluminium",
+  "color": "White",
+  "description": "Factory reset, battery health 89%.",
+  "images": [
+   "/demo/products/demo-electronics-unlocked-smartphone-128-gb-1.webp",
+   "/demo/products/demo-electronics-unlocked-smartphone-128-gb-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-13-inch-laptop",
+  "name": "13-inch laptop",
+  "brand": "",
+  "category": "Electronics",
+  "subcategory": "Laptops",
+  "condition": "Good",
+  "price": 340,
+  "size": "13 in",
+  "material": "Aluminium",
+  "color": "Silver",
+  "description": "8 GB RAM, 256 GB SSD. Light marks on the lid.",
+  "images": [
+   "/demo/products/demo-electronics-13-inch-laptop-1.webp",
+   "/demo/products/demo-electronics-13-inch-laptop-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-10-inch-tablet-with-keyboard-case",
+  "name": "10-inch tablet with keyboard case",
+  "brand": "Arc Computing",
+  "category": "Electronics",
+  "subcategory": "Tablets",
+  "condition": "Like new",
+  "price": 150,
+  "size": "10.2 in",
+  "material": "Aluminium",
+  "color": "Blue",
+  "description": "Keyboard case included. Screen protector since day one.",
+  "images": [
+   "/demo/products/demo-electronics-10-inch-tablet-with-keyboard-case-1.webp",
+   "/demo/products/demo-electronics-10-inch-tablet-with-keyboard-case-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-27-inch-qhd-monitor",
+  "name": "27-inch QHD monitor",
+  "brand": "",
+  "category": "Electronics",
+  "subcategory": "Monitor",
+  "condition": "Very good",
+  "price": 130,
+  "size": "27 in",
+  "material": "Plastic and aluminium",
+  "color": "Black",
+  "description": "No dead pixels. Height-adjustable stand.",
+  "images": [
+   "/demo/products/demo-electronics-27-inch-qhd-monitor-1.webp",
+   "/demo/products/demo-electronics-27-inch-qhd-monitor-2.webp"
+  ]
+ },
+ {
+  "slug": "demo-electronics-black-task-desk-lamp",
+  "name": "Black task desk lamp",
+  "brand": "Lanternwood",
+  "category": "Electronics",
+  "subcategory": "Light",
+  "condition": "Like new",
+  "price": 22,
+  "size": "One size",
+  "material": "Steel",
+  "color": "Black",
+  "description": "Adjustable arm and shade. LED bulb included.",
+  "images": [
+   "/demo/products/demo-electronics-black-task-desk-lamp-1.webp",
+   "/demo/products/demo-electronics-black-task-desk-lamp-2.webp"
+  ]
+ }
+]
