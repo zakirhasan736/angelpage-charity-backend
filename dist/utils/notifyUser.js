@@ -20,6 +20,7 @@ exports.notifyNewMessage = notifyNewMessage;
 exports.notifyPaymentFailed = notifyPaymentFailed;
 const Notification_model_1 = __importDefault(require("../models/Notification.model"));
 const socket_1 = require("../config/socket");
+const nativePush_service_js_1 = require("../services/nativePush.service.js");
 /**
  * Create in-app + socket notification for a user or charity.
  */
@@ -45,6 +46,12 @@ function pushNotification(_a) {
         catch (_b) {
             // Socket unavailable in scripts/tests
         }
+        // Native push: APNs on iPhone, FCM on Android. Skipped until that platform's keys are set.
+        (0, nativePush_service_js_1.sendNativePush)(recipientId, {
+            title: (0, nativePush_service_js_1.titleForType)(notificationType),
+            body: message,
+            data: Object.assign({ type: notificationType, notificationId: String(notification._id) }, metadata),
+        }).catch(() => { });
         return notification;
     });
 }
@@ -63,7 +70,7 @@ function notifySellersOrderPaid(order) {
                 recipientId,
                 recipientType: charityId && !sellerId ? "CHARITY" : "USER",
                 notificationType: "PRODUCT_SOLD_SUCCESS",
-                message: `"${item.name}" sold — £${(item.totalProductCost || item.price * item.quantity || 0).toFixed(2)}. Funds held in escrow.`,
+                message: `"${item.name}" sold — $${(item.totalProductCost || item.price * item.quantity || 0).toFixed(2)}. Funds held in escrow.`,
                 metadata: {
                     orderId: order._id.toString(),
                     productId: ((_f = (_e = item.productId) === null || _e === void 0 ? void 0 : _e.toString) === null || _f === void 0 ? void 0 : _f.call(_e)) || item.productId,

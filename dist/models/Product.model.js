@@ -94,6 +94,7 @@ const productSchema = new mongoose_1.Schema({
     ebayAffiliateUrl: { type: String },
     affiliateUrl: { type: String },
     affiliatePartnerId: { type: String },
+    affiliateClicks: { type: Number, default: 0 },
     shopifyProductId: { type: String },
     wooCommerceProductId: { type: String },
     externalProductUrl: { type: String },
@@ -116,6 +117,15 @@ const productSchema = new mongoose_1.Schema({
         default: "stripe",
     },
     isPromoted: { type: Boolean, default: false },
+    isDemo: { type: Boolean, default: false, index: true },
+    // post this listing to the seller's/charity's own connected accounts when it goes live
+    crossPost: {
+        facebook: { type: Boolean, default: true },
+        instagram: { type: Boolean, default: true },
+        tiktok: { type: Boolean, default: true },
+        linkedin: { type: Boolean, default: true },
+        twitter: { type: Boolean, default: true },
+    },
     socialPosting: {
         facebook: { type: Boolean, default: true },
         instagram: { type: Boolean, default: true },
@@ -123,6 +133,11 @@ const productSchema = new mongoose_1.Schema({
         tiktokVideoUrl: { type: String, default: "" },
     },
 }, { timestamps: true });
+// Indexes for the public catalogue (thousands of products): listing pages,
+// category pages and sitemap batches all filter on these.
+productSchema.index({ status: 1, isArchived: 1, category: 1, _id: 1 });
+productSchema.index({ status: 1, isArchived: 1, createdAt: -1 });
+productSchema.index({ charity: 1, status: 1, isArchived: 1 });
 // Helper function to validate the number of images
 function arrayLimit(val) {
     return val.length <= 10;

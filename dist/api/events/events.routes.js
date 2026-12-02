@@ -7,6 +7,7 @@ const express_1 = require("express");
 const multer_1 = __importDefault(require("multer"));
 const auth_middleware_1 = require("../../middlewares/auth.middleware");
 const events_controller_1 = require("./events.controller");
+const payments_js_1 = require("../../config/payments.js");
 const router = (0, express_1.Router)();
 const upload = (0, multer_1.default)({ dest: "uploads/" });
 router.get("/", events_controller_1.getPublishedEvents);
@@ -14,8 +15,8 @@ router.get("/mine", (0, auth_middleware_1.authMiddleware)(["ADMIN", "CHARITY", "
 router.get("/admin/all", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), events_controller_1.getAdminEvents);
 router.get("/slug/:slug", events_controller_1.getEventBySlug);
 router.post("/:eventId/poll/vote", events_controller_1.voteEventPoll);
-router.post("/:eventId/donations", events_controller_1.createEventDonation);
-router.post("/donations/:donationId/confirm", events_controller_1.confirmEventDonation);
+router.post("/:eventId/donations", payments_js_1.requirePayments, events_controller_1.createEventDonation);
+router.post("/donations/:donationId/confirm", payments_js_1.requirePayments, events_controller_1.confirmEventDonation);
 router.get("/donations/:donationId/confirm", events_controller_1.confirmEventDonationFromQuery);
 router.get("/donations/:donationId/receipt", events_controller_1.getEventDonationReceipt);
 router.post("/", (0, auth_middleware_1.authMiddleware)(["ADMIN", "CHARITY", "CHARITY_STAFF"]), upload.single("coverImage"), events_controller_1.createEvent);

@@ -12,7 +12,11 @@ exports.io = io;
 const initSocket = (server) => {
     exports.io = io = new socket_io_1.Server(server, {
         cors: {
-            origin: process.env.FRONTEND_BASE_URL || 'http://localhost:3000',
+            origin(origin, callback) {
+                const site = process.env.FRONTEND_BASE_URL || 'http://localhost:3000';
+                // Native iOS and Android clients do not send an Origin header.
+                callback(null, !origin || origin === site);
+            },
             methods: ['GET', 'POST', 'PUT', 'DELETE'],
             credentials: true,
         },

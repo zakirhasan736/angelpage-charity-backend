@@ -1,0 +1,971 @@
+[
+    {
+        "slug": "demo-winter-coat-drive",
+        "title": "Winter Coat Drive: 1,500 warm coats for families",
+        "topic": "Homelessness & housing",
+        "eventType": "donation",
+        "featured": true,
+        "start": -12,
+        "end": 24,
+        "goal": 15000,
+        "raised": 9420,
+        "excerpt": "Every pre-loved coat sold this month, plus every donation here, puts a warm coat on a child or parent who needs one.",
+        "body": "Winters are getting colder and shelters are full. Our partner shelters hand out new and checked pre-loved coats to families.\n\nYour donation buys coats in the sizes shelters run out of first: children's 4-8 and men's XL.",
+        "funds": [
+            [
+                "Children's coats",
+                50
+            ],
+            [
+                "Adult coats, sizes XL+",
+                35
+            ],
+            [
+                "Shelter delivery",
+                15
+            ]
+        ],
+        "coverImage": "/demo/events/demo-winter-coat-drive.webp"
+    },
+    {
+        "slug": "demo-holiday-meals-appeal",
+        "title": "Feed 1,000 families this holiday season",
+        "topic": "Food & hunger",
+        "eventType": "donation",
+        "featured": false,
+        "start": -5,
+        "end": 30,
+        "goal": 25000,
+        "raised": 18300,
+        "excerpt": "$25 fills a holiday grocery box for a family of four, delivered by a partner food bank the week before the holidays.",
+        "body": "Our partner food bank packs and delivers holiday boxes with fresh produce, a main dish and pantry staples to families referred by local schools.",
+        "funds": [
+            [
+                "Grocery boxes",
+                80
+            ],
+            [
+                "Delivery vans",
+                15
+            ],
+            [
+                "Volunteer kits",
+                5
+            ]
+        ],
+        "coverImage": "/demo/events/demo-holiday-meals-appeal.webp"
+    },
+    {
+        "slug": "demo-vote-next-library",
+        "title": "Vote: which school library should we stock next?",
+        "topic": "Education",
+        "eventType": "general",
+        "featured": false,
+        "start": -3,
+        "end": 18,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "2,000 donated books are ready for a school library. Help choose which school gets them first.",
+        "body": "Books donated and sold through Angelpage fund a school library program. This round, three schools applied. Your vote decides who goes first.",
+        "poll": [
+            "Which library should get the books first?",
+            [
+                [
+                    "A primary school in Chicago",
+                    146
+                ],
+                [
+                    "A middle school in Austin",
+                    121
+                ],
+                [
+                    "A K-8 school in Portland",
+                    98
+                ]
+            ]
+        ],
+        "coverImage": "/demo/events/demo-vote-next-library.webp"
+    },
+    {
+        "slug": "demo-live-beach-cleanup",
+        "title": "Live: community beach clean-up",
+        "topic": "Environment",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 4,
+        "end": 4.1,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Join volunteers live from the coast as they clear plastic from the shoreline. Ask questions in the chat.",
+        "body": "Volunteers run monthly clean-ups funded by pre-loved sales. This session streams live, with a Q&A about where the plastic goes next.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-beach-cleanup.webp"
+    },
+    {
+        "slug": "demo-shelter-animals-appeal",
+        "title": "Warm beds for shelter animals",
+        "topic": "Animals",
+        "eventType": "donation",
+        "featured": false,
+        "start": -20,
+        "end": 10,
+        "goal": 8000,
+        "raised": 6150,
+        "excerpt": "Blankets, beds and vet checks for 300 dogs and cats waiting for homes this winter.",
+        "body": "Rescue shelters spend more in winter on heating, bedding and vet care. Every donation goes straight to partner shelters.",
+        "funds": [
+            [
+                "Beds and blankets",
+                45
+            ],
+            [
+                "Vet checks",
+                40
+            ],
+            [
+                "Heating",
+                15
+            ]
+        ],
+        "coverImage": "/demo/events/demo-shelter-animals-appeal.webp"
+    },
+    {
+        "slug": "demo-brooklyn-popup-shop",
+        "title": "Pop-up charity shop weekend, Brooklyn",
+        "topic": "Community",
+        "eventType": "general",
+        "featured": false,
+        "start": 9,
+        "end": 11,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Two days of rails, records and homeware from local charity shops, with drop-off for donations.",
+        "body": "Bring a bag of clothes to donate and leave with something new-to-you. Every sale supports the charity that runs the rail.\n\nFree entry. Venue details are shared with registered visitors.",
+        "coverImage": "/demo/events/demo-brooklyn-popup-shop.webp"
+    },
+    {
+        "slug": "demo-live-qa-where-money-goes",
+        "title": "Live Q&A: where your purchase goes",
+        "topic": "Shop for good",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 15,
+        "end": 15.05,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "The Angelpage team walks through the money from a single sale, live, and answer your questions.",
+        "body": "A 45-minute live session: how charity profit, seller share and platform fees are split, how payouts reach charities, and how we check listings.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-qa-where-money-goes.webp"
+    },
+    {
+        "slug": "demo-clean-water-wells",
+        "title": "Clean water: repair 12 village wells",
+        "topic": "Health & wellbeing",
+        "eventType": "donation",
+        "featured": false,
+        "start": -14,
+        "end": 40,
+        "goal": 30000,
+        "raised": 17650,
+        "excerpt": "Broken hand pumps mean hours of walking for water. Help our partner repair 12 wells before the dry season.",
+        "body": "Most of these wells only need new pump parts and a concrete apron to keep them clean.\n\nEach repaired well serves around 300 people, and local committees are trained to keep it running.",
+        "funds": [
+            [
+                "Pump parts",
+                55
+            ],
+            [
+                "Concrete and labour",
+                30
+            ],
+            [
+                "Committee training",
+                15
+            ]
+        ],
+        "coverImage": "/demo/events/demo-clean-water-wells.webp"
+    },
+    {
+        "slug": "demo-school-supplies-drive",
+        "title": "Back-to-school backpacks for 800 kids",
+        "topic": "Education",
+        "eventType": "donation",
+        "featured": false,
+        "start": -8,
+        "end": 25,
+        "goal": 12000,
+        "raised": 7300,
+        "excerpt": "A full backpack (notebooks, pencils, a calculator) costs $15. Fill one for a student who would start the year without.",
+        "body": "Teachers in our partner schools tell us students without supplies fall behind in the first weeks.\n\nEvery backpack is packed by volunteers and handed out on the first day of term.",
+        "funds": [
+            [
+                "Backpacks and stationery",
+                75
+            ],
+            [
+                "Calculators",
+                15
+            ],
+            [
+                "Packing day",
+                10
+            ]
+        ],
+        "coverImage": "/demo/events/demo-school-supplies-drive.webp"
+    },
+    {
+        "slug": "demo-tree-planting-day",
+        "title": "Community tree-planting day, Philadelphia",
+        "topic": "Environment",
+        "eventType": "general",
+        "featured": false,
+        "start": 6,
+        "end": 6.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Join neighbours to plant 400 native trees along the river trail. Gloves, tools and coffee provided.",
+        "body": "No experience needed: crew leaders show you how to plant and stake each tree.\n\nBring sturdy shoes. Families welcome; under-16s come with an adult.",
+        "coverImage": "/demo/events/demo-tree-planting-day.webp"
+    },
+    {
+        "slug": "demo-senior-companionship",
+        "title": "Weekly visits for isolated seniors",
+        "topic": "Seniors & veterans",
+        "eventType": "donation",
+        "featured": false,
+        "start": -10,
+        "end": 35,
+        "goal": 9000,
+        "raised": 4120,
+        "excerpt": "Thousands of older neighbours go days without a conversation. Fund trained volunteers who visit every week.",
+        "body": "Volunteers are background-checked and matched with one person for at least six months.\n\nThe money covers training, travel and small comforts like groceries on visit days.",
+        "funds": [
+            [
+                "Volunteer training",
+                40
+            ],
+            [
+                "Travel costs",
+                35
+            ],
+            [
+                "Groceries and treats",
+                25
+            ]
+        ],
+        "coverImage": "/demo/events/demo-senior-companionship.webp"
+    },
+    {
+        "slug": "demo-veterans-career-fair",
+        "title": "Veterans career fair and résumé clinic",
+        "topic": "Seniors & veterans",
+        "eventType": "general",
+        "featured": false,
+        "start": 12,
+        "end": 12.4,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Meet 40 employers hiring veterans, get a free résumé review and a professional headshot.",
+        "body": "Organised with local veterans’ charities. Spouses and family members are welcome too.\n\nDrop in any time; résumé reviews are first come, first served.",
+        "coverImage": "/demo/events/demo-veterans-career-fair.webp"
+    },
+    {
+        "slug": "demo-live-thrift-styling",
+        "title": "Live: styling pre-loved pieces for winter",
+        "topic": "Shop for good",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 3,
+        "end": 3.06,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Our stylists build five winter outfits from items listed on Angelpage, live, and answer your questions.",
+        "body": "Every piece shown is a real listing, and each sale supports a charity.\n\nAsk questions in the chat: sizing, fabrics, how to spot quality second-hand.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-thrift-styling.webp"
+    },
+    {
+        "slug": "demo-disaster-relief-kits",
+        "title": "Emergency relief kits for storm-hit families",
+        "topic": "Homelessness & housing",
+        "eventType": "donation",
+        "featured": false,
+        "start": -3,
+        "end": 21,
+        "goal": 40000,
+        "raised": 28900,
+        "excerpt": "Each kit holds water, food, a first-aid pack and a lamp for a family of four for three days.",
+        "body": "Kits are pre-packed so they reach families within 48 hours of a storm.\n\nAnything left after this appeal goes into stock for the next emergency.",
+        "funds": [
+            [
+                "Water and food",
+                50
+            ],
+            [
+                "First-aid and hygiene",
+                30
+            ],
+            [
+                "Transport",
+                20
+            ]
+        ],
+        "coverImage": "/demo/events/demo-disaster-relief-kits.webp"
+    },
+    {
+        "slug": "demo-vote-youth-sports",
+        "title": "Vote: which youth team gets new kit?",
+        "topic": "Children & families",
+        "eventType": "general",
+        "featured": false,
+        "start": -2,
+        "end": 14,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Three community teams need new kit. Shoppers decide where the money from this month’s Sports listings goes.",
+        "body": "Voting is open to everyone. The team with the most votes gets the full fund; the others get a share of next month’s.",
+        "coverImage": "/demo/events/demo-vote-youth-sports.webp",
+        "poll": [
+            "Which team should get new kit first?",
+            [
+                [
+                    "Girls U12 soccer, Denver",
+                    212
+                ],
+                [
+                    "Wheelchair basketball, Atlanta",
+                    188
+                ],
+                [
+                    "Little league, San Diego",
+                    143
+                ]
+            ]
+        ]
+    },
+    {
+        "slug": "demo-community-walk",
+        "title": "5K community walk for wellbeing",
+        "topic": "Health & wellbeing",
+        "eventType": "general",
+        "featured": false,
+        "start": 18,
+        "end": 18.2,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Walk, jog or roll 5K with us. Every finisher’s entry fee funds free counselling sessions.",
+        "body": "The route is flat and step-free, with rest stops every kilometre.\n\nTalk to trained listeners at the finish if you’d like to.",
+        "coverImage": "/demo/events/demo-community-walk.webp"
+    },
+    {
+        "slug": "demo-hospital-toy-drive",
+        "title": "Toys for children spending the holidays in hospital",
+        "topic": "Health & wellbeing",
+        "eventType": "donation",
+        "featured": false,
+        "start": -6,
+        "end": 22,
+        "goal": 7500,
+        "raised": 5880,
+        "excerpt": "Help us bring a new toy, book or game to every child on our partner wards this December.",
+        "body": "Hospitals can only accept new, sealed items, so donations buy toys chosen with play specialists.\n\nVolunteers deliver them on December 23rd.",
+        "funds": [
+            [
+                "Toys and games",
+                70
+            ],
+            [
+                "Books",
+                20
+            ],
+            [
+                "Delivery",
+                10
+            ]
+        ],
+        "coverImage": "/demo/events/demo-hospital-toy-drive.webp"
+    },
+    {
+        "slug": "demo-live-upcycling-workshop",
+        "title": "Live workshop: upcycle a denim jacket",
+        "topic": "Environment",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 8,
+        "end": 8.08,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Turn a worn jacket into something new with patches, paint and simple stitches. Beginners welcome.",
+        "body": "You’ll need a jacket, a needle and thread, and fabric scraps. A full kit list is on this page.\n\nThe recording stays up afterwards.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-upcycling-workshop.webp"
+    },
+    {
+        "slug": "demo-community-garden",
+        "title": "Grow food: a new community garden in Detroit",
+        "topic": "Food & hunger",
+        "eventType": "donation",
+        "featured": false,
+        "start": -18,
+        "end": 30,
+        "goal": 15000,
+        "raised": 11200,
+        "excerpt": "Raised beds, tools and a water line for a garden that will feed 60 families every season.",
+        "body": "The lot is donated by the city. Residents chose what to grow and will run the garden together.\n\nThe first harvest is planned for June.",
+        "funds": [
+            [
+                "Raised beds and soil",
+                45
+            ],
+            [
+                "Water line",
+                30
+            ],
+            [
+                "Tools and seeds",
+                25
+            ]
+        ],
+        "coverImage": "/demo/events/demo-community-garden.webp"
+    },
+    {
+        "slug": "demo-live-story-hour",
+        "title": "Live story hour with children’s authors",
+        "topic": "Education",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 5,
+        "end": 5.04,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Three authors read from their new picture books, live. Every book sold during the hour funds a library shelf.",
+        "body": "Suitable for ages 3 to 8. Children can send drawings in during the stream.\n\nThe recording stays up for classrooms.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-story-hour.webp"
+    },
+    {
+        "slug": "demo-adoption-day",
+        "title": "Adoption day: meet dogs looking for homes",
+        "topic": "Animals",
+        "eventType": "general",
+        "featured": false,
+        "start": 10,
+        "end": 10.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "25 shelter dogs, trained volunteers and a quiet meeting space. Find your match or just come to say hello.",
+        "body": "Adoption checks happen on the day, and the fee covers vaccinations and microchipping.\n\nCan’t adopt? Shelter supplies are being collected at the door.",
+        "coverImage": "/demo/events/demo-adoption-day.webp"
+    },
+    {
+        "slug": "demo-ocean-plastic",
+        "title": "Clear 10 tonnes of plastic from the coast",
+        "topic": "Environment",
+        "eventType": "donation",
+        "featured": false,
+        "start": -12,
+        "end": 45,
+        "goal": 20000,
+        "raised": 9650,
+        "excerpt": "Fund clean-up crews, sorting and recycling for a stretch of coast covered in washed-up plastic.",
+        "body": "Collected plastic is sorted by hand and sent for recycling where possible.\n\nWe publish the weight collected every month.",
+        "funds": [
+            [
+                "Clean-up crews",
+                50
+            ],
+            [
+                "Sorting and recycling",
+                35
+            ],
+            [
+                "Equipment",
+                15
+            ]
+        ],
+        "coverImage": "/demo/events/demo-ocean-plastic.webp"
+    },
+    {
+        "slug": "demo-girls-coding-club",
+        "title": "Laptops for a girls’ after-school coding club",
+        "topic": "Education",
+        "eventType": "donation",
+        "featured": false,
+        "start": -9,
+        "end": 28,
+        "goal": 18000,
+        "raised": 12400,
+        "excerpt": "Twenty laptops let a waiting list of 60 girls join a weekly coding club run by volunteer engineers.",
+        "body": "The club runs twice a week and ends each term with a showcase for families.\n\nRefurbished laptops stretch the budget further.",
+        "funds": [
+            [
+                "Laptops",
+                70
+            ],
+            [
+                "Mentor training",
+                20
+            ],
+            [
+                "Showcase",
+                10
+            ]
+        ],
+        "coverImage": "/demo/events/demo-girls-coding-club.webp"
+    },
+    {
+        "slug": "demo-food-boxes",
+        "title": "Fresh food boxes for families this winter",
+        "topic": "Food & hunger",
+        "eventType": "donation",
+        "featured": false,
+        "start": -4,
+        "end": 33,
+        "goal": 22000,
+        "raised": 14800,
+        "excerpt": "A $25 box feeds a family of four for a week with fresh produce, staples and protein.",
+        "body": "Boxes are packed at our partner food bank and delivered to families who can’t travel.\n\nWe buy from local farms where we can.",
+        "funds": [
+            [
+                "Food",
+                80
+            ],
+            [
+                "Delivery",
+                15
+            ],
+            [
+                "Packing supplies",
+                5
+            ]
+        ],
+        "coverImage": "/demo/events/demo-food-boxes.webp"
+    },
+    {
+        "slug": "demo-music-lessons",
+        "title": "Free music lessons for 100 kids",
+        "topic": "Children & families",
+        "eventType": "donation",
+        "featured": false,
+        "start": -15,
+        "end": 20,
+        "goal": 10000,
+        "raised": 6900,
+        "excerpt": "Instruments and weekly lessons for children whose schools have cut music.",
+        "body": "Students borrow an instrument for the year and perform at a spring concert.\n\nTeachers are local musicians, paid fairly.",
+        "funds": [
+            [
+                "Instruments",
+                45
+            ],
+            [
+                "Teacher fees",
+                45
+            ],
+            [
+                "Concert",
+                10
+            ]
+        ],
+        "coverImage": "/demo/events/demo-music-lessons.webp"
+    },
+    {
+        "slug": "demo-vote-december-cause",
+        "title": "Vote: our December charity of the month",
+        "topic": "Community",
+        "eventType": "general",
+        "featured": false,
+        "start": -1,
+        "end": 12,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "You choose which charity gets the extra spotlight on the homepage and in our newsletter in December.",
+        "body": "The winner is featured across Angelpage for the whole month.",
+        "coverImage": "/demo/events/demo-vote-december-cause.webp",
+        "poll": [
+            "Which charity should we feature in December?",
+            [
+                [
+                    "Harbor Food Bank",
+                    301
+                ],
+                [
+                    "Shelter Partners",
+                    276
+                ],
+                [
+                    "Kids Read Foundation",
+                    254
+                ]
+            ]
+        ]
+    },
+    {
+        "slug": "demo-blood-drive",
+        "title": "Community blood drive, Columbus",
+        "topic": "Health & wellbeing",
+        "eventType": "general",
+        "featured": false,
+        "start": 14,
+        "end": 14.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "One donation can help up to three patients. Book a 45-minute slot with our hospital partner.",
+        "body": "Bring photo ID and eat beforehand. First-time donors are very welcome.\n\nSnacks and a free Angelpage tote for every donor.",
+        "coverImage": "/demo/events/demo-blood-drive.webp"
+    },
+    {
+        "slug": "demo-live-charity-auction",
+        "title": "Live charity auction: vintage finds",
+        "topic": "Community",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 20,
+        "end": 20.1,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Bid on donated vintage clocks, cameras and homeware, live. Every dollar goes to this month’s partner charities.",
+        "body": "Lots are listed a week before so you can preview them.\n\nBids are placed in the chat and confirmed by email.",
+        "live": "https://www.youtube.com/@angelpage",
+        "coverImage": "/demo/events/demo-live-charity-auction.webp"
+    },
+    {
+        "slug": "demo-bike-repair-day",
+        "title": "Free bike repair day for commuters",
+        "topic": "Community",
+        "eventType": "general",
+        "featured": false,
+        "start": 7,
+        "end": 7.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Volunteer mechanics fix brakes, gears and punctures for free. Donated bikes go to people who need one to get to work.",
+        "body": "First come, first served. Donated bikes are refurbished and given out through job centres.",
+        "coverImage": "/demo/events/demo-bike-repair-day.webp"
+    },
+    {
+        "slug": "demo-baby-essentials",
+        "title": "Baby essentials for new parents",
+        "topic": "Children & families",
+        "eventType": "donation",
+        "featured": false,
+        "start": -7,
+        "end": 26,
+        "goal": 11000,
+        "raised": 7650,
+        "excerpt": "Clothes, a car seat and nappies for families leaving hospital with nothing prepared.",
+        "body": "Midwives refer families to us. Bundles are ready within a day.\n\nPre-loved clothes are checked and washed by volunteers.",
+        "funds": [
+            [
+                "Car seats",
+                40
+            ],
+            [
+                "Nappies and wipes",
+                35
+            ],
+            [
+                "Clothing",
+                25
+            ]
+        ],
+        "coverImage": "/demo/events/demo-baby-essentials.webp"
+    },
+    {
+        "slug": "demo-community-fridges",
+        "title": "Community fridges: 10 new fridges across Chicago",
+        "topic": "Food & hunger",
+        "eventType": "general",
+        "featured": false,
+        "start": 5,
+        "end": 5.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Help us stock and launch 10 free community fridges. Bring food to share, or volunteer for a restock shift.",
+        "body": "Each fridge is hosted by a local business and restocked daily by volunteers.\n\nDrop-off guidelines and shift sign-ups are at the launch.",
+        "coverImage": "/demo/events/demo-community-fridges.webp"
+    },
+    {
+        "slug": "demo-sleep-out",
+        "title": "Sleep Out: 300 shelter beds for winter",
+        "topic": "Homelessness & housing",
+        "eventType": "donation",
+        "featured": false,
+        "start": -6,
+        "end": 20,
+        "goal": 18000,
+        "raised": 10350,
+        "excerpt": "Sponsor a supporter sleeping out for one night. Every $30 funds a warm shelter bed for a week.",
+        "body": "Supporters spend one night outdoors with sleeping bags provided, so others don’t have to.\n\nAll money goes to partner shelters’ winter beds.",
+        "coverImage": "/demo/events/demo-sleep-out.webp",
+        "funds": [
+            [
+                "Shelter beds",
+                70
+            ],
+            [
+                "Meals and blankets",
+                20
+            ],
+            [
+                "Outreach",
+                10
+            ]
+        ]
+    },
+    {
+        "slug": "demo-live-night-at-shelter",
+        "title": "Live: a night at a family shelter",
+        "topic": "Homelessness & housing",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 11,
+        "end": 11.06,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Shelter staff answer your questions live: who stays, what they need most, and how donations are spent.",
+        "body": "Join the shelter team for an honest conversation about family homelessness.\n\nThe recording stays up afterwards.",
+        "coverImage": "/demo/events/demo-live-night-at-shelter.webp",
+        "live": "https://www.youtube.com/@angelpage"
+    },
+    {
+        "slug": "demo-cat-rescue",
+        "title": "Spay, vaccinate and rehome 200 cats",
+        "topic": "Animals",
+        "eventType": "donation",
+        "featured": false,
+        "start": -9,
+        "end": 24,
+        "goal": 9000,
+        "raised": 5480,
+        "excerpt": "Street cats get vet checks, vaccinations and a path to adoption. $45 covers one cat.",
+        "body": "Partner rescues trap, treat and rehome cats, and return feral cats to managed colonies.\n\nYou’ll get an update when your cat is adopted.",
+        "coverImage": "/demo/events/demo-cat-rescue.webp",
+        "funds": [
+            [
+                "Vet care",
+                60
+            ],
+            [
+                "Food and litter",
+                25
+            ],
+            [
+                "Adoption events",
+                15
+            ]
+        ]
+    },
+    {
+        "slug": "demo-live-rescue-vets",
+        "title": "Live: ask the rescue vets",
+        "topic": "Animals",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 16,
+        "end": 16.05,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Two shelter vets answer questions on adopting, first vet visits and caring for older pets.",
+        "body": "Send questions in the chat during the stream.\n\nThe recording stays up afterwards.",
+        "coverImage": "/demo/events/demo-live-rescue-vets.webp",
+        "live": "https://www.youtube.com/@angelpage"
+    },
+    {
+        "slug": "demo-foster-gifts",
+        "title": "Holiday gifts for 500 children in foster care",
+        "topic": "Children & families",
+        "eventType": "donation",
+        "featured": false,
+        "start": -4,
+        "end": 19,
+        "goal": 12500,
+        "raised": 8900,
+        "excerpt": "Every child on our partners’ lists gets a gift chosen for their age, wrapped by volunteers.",
+        "body": "Social workers share each child’s age and interests, never their names.\n\nGifts are delivered to foster families in mid-December.",
+        "coverImage": "/demo/events/demo-foster-gifts.webp",
+        "funds": [
+            [
+                "Gifts",
+                80
+            ],
+            [
+                "Wrapping and delivery",
+                20
+            ]
+        ]
+    },
+    {
+        "slug": "demo-tea-dance",
+        "title": "Afternoon tea dance for older neighbours",
+        "topic": "Seniors & veterans",
+        "eventType": "general",
+        "featured": false,
+        "start": 13,
+        "end": 13.15,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Live band, tea and cake, and transport for anyone who needs it. Volunteers welcome.",
+        "body": "Organised with local senior centres. Wheelchair accessible.\n\nVolunteers help with transport, serving and dancing partners.",
+        "coverImage": "/demo/events/demo-tea-dance.webp"
+    },
+    {
+        "slug": "demo-service-dogs",
+        "title": "Service dogs for 10 veterans",
+        "topic": "Seniors & veterans",
+        "eventType": "donation",
+        "featured": false,
+        "start": -11,
+        "end": 35,
+        "goal": 30000,
+        "raised": 14700,
+        "excerpt": "A trained service dog helps a veteran live independently. Fund training for 10 dogs this year.",
+        "body": "Each dog trains for 18 months before being matched with a veteran.\n\nThe partner covers lifetime vet support for every match.",
+        "coverImage": "/demo/events/demo-service-dogs.webp",
+        "funds": [
+            [
+                "Dog training",
+                75
+            ],
+            [
+                "Matching and follow-up",
+                15
+            ],
+            [
+                "Vet care",
+                10
+            ]
+        ]
+    },
+    {
+        "slug": "demo-swap-shop",
+        "title": "Swap shop Saturday, Austin",
+        "topic": "Shop for good",
+        "eventType": "general",
+        "featured": false,
+        "start": 8,
+        "end": 8.25,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Bring up to 10 clean items, leave with new-to-you finds. Leftovers go to charity shops.",
+        "body": "Free entry. Items are checked at the door.\n\nUnswapped items are donated to partner charity shops and listed on Angelpage.",
+        "coverImage": "/demo/events/demo-swap-shop.webp"
+    },
+    {
+        "slug": "demo-denim-drive",
+        "title": "Denim drive: 1,000 pairs of jeans in a month",
+        "topic": "Shop for good",
+        "eventType": "donation",
+        "featured": false,
+        "start": -2,
+        "end": 28,
+        "goal": 5000,
+        "raised": 1850,
+        "excerpt": "List or donate your old jeans this month. Every pair sold funds the same charity, and we top it up.",
+        "body": "Wearable jeans are listed on Angelpage; worn-out denim is recycled into insulation.\n\nDonations here fund collection and recycling.",
+        "coverImage": "/demo/events/demo-denim-drive.webp",
+        "funds": [
+            [
+                "Collection points",
+                50
+            ],
+            [
+                "Recycling",
+                35
+            ],
+            [
+                "Listing and photos",
+                15
+            ]
+        ]
+    },
+    {
+        "slug": "demo-community-mural",
+        "title": "Paint a community mural in Baltimore",
+        "topic": "Arts & culture",
+        "eventType": "general",
+        "featured": false,
+        "start": 9,
+        "end": 9.3,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Help local artists paint a 40-metre mural designed with neighbours. All ages, no experience needed.",
+        "body": "Artists sketch the outlines; volunteers fill in colour. Paint, brushes and aprons are provided.\n\nThe mural celebrates the neighbourhood’s food bank volunteers.",
+        "coverImage": "/demo/events/demo-community-mural.webp"
+    },
+    {
+        "slug": "demo-youth-theatre",
+        "title": "Stage lights for a youth theatre",
+        "topic": "Arts & culture",
+        "eventType": "donation",
+        "featured": false,
+        "start": -5,
+        "end": 30,
+        "goal": 8000,
+        "raised": 3420,
+        "excerpt": "A free after-school theatre needs new stage lights and costumes for its spring show.",
+        "body": "Over 80 young people rehearse here every week, for free.\n\nEvery donation is matched by a local arts fund up to $5,000.",
+        "coverImage": "/demo/events/demo-youth-theatre.webp",
+        "funds": [
+            [
+                "Stage lighting",
+                55
+            ],
+            [
+                "Costumes",
+                30
+            ],
+            [
+                "Rehearsal space",
+                15
+            ]
+        ]
+    },
+    {
+        "slug": "demo-vote-community-concert",
+        "title": "Vote: who plays our free summer concert?",
+        "topic": "Arts & culture",
+        "eventType": "general",
+        "featured": false,
+        "start": -1,
+        "end": 15,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Three local groups want to headline our free community concert. You decide.",
+        "body": "The concert is free and raises money for music lessons through a bucket collection.",
+        "coverImage": "/demo/events/demo-vote-community-concert.webp",
+        "poll": [
+            "Who should headline the summer concert?",
+            [
+                [
+                    "Youth orchestra",
+                    198
+                ],
+                [
+                    "Gospel choir",
+                    176
+                ],
+                [
+                    "Steel band",
+                    151
+                ]
+            ]
+        ]
+    },
+    {
+        "slug": "demo-live-pottery",
+        "title": "Live: throw a bowl with a charity potter",
+        "topic": "Arts & culture",
+        "eventType": "live_session",
+        "featured": false,
+        "start": 6,
+        "end": 6.06,
+        "goal": 0,
+        "raised": 0,
+        "excerpt": "Watch a potter make a bowl from start to finish, live. Finished bowls are sold to fund a pottery studio for veterans.",
+        "body": "Ask questions in the chat: clay, glazes and getting started at home.\n\nThe recording stays up afterwards.",
+        "coverImage": "/demo/events/demo-live-pottery.webp",
+        "live": "https://www.youtube.com/@angelpage"
+    }
+]

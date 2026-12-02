@@ -46,6 +46,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
+const accountSecurity_js_1 = require("./plugins/accountSecurity.js");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const charityStaffSchema = new mongoose_1.Schema({
     parentCharityId: {
@@ -80,4 +81,6 @@ charityStaffSchema.methods.comparePassword = function (password) {
         return bcryptjs_1.default.compare(password, this.password);
     });
 };
+// two-step sign-in, token revocation, and secrets stripped from JSON
+charityStaffSchema.plugin(accountSecurity_js_1.accountSecurityPlugin);
 exports.default = mongoose_1.default.model("CharityStaff", charityStaffSchema);

@@ -12,6 +12,7 @@ const admin_team_controller_js_1 = require("./admin.team.controller.js");
 const adminPanel_middleware_js_1 = require("../../middlewares/adminPanel.middleware.js");
 const validation_middleware_1 = require("../../middlewares/validation.middleware");
 const multer_1 = __importDefault(require("multer"));
+const payments_js_1 = require("../../config/payments.js");
 const router = (0, express_1.Router)();
 const upload = (0, multer_1.default)({ dest: "uploads/" });
 // Protected route to update profile image
@@ -40,7 +41,7 @@ router.get("/panels", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), admin_te
 router.get("/operations/orders", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.getOperationsOrders);
 router.get("/operations/disputes", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.getOperationsDisputes);
 router.get("/operations/escrow", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.getEscrowQueue);
-router.post("/operations/escrow/:orderId/release", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.releaseEscrow);
+router.post("/operations/escrow/:orderId/release", payments_js_1.requirePayments, (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.releaseEscrow);
 router.post("/operations/disputes/:orderId/resolve", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.resolveDispute);
 router.get("/operations/export/orders", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("operations"), admin_operations_controller_js_1.exportOperationsOrdersCsv);
 router.get("/audit-logs", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), (0, adminPanel_middleware_js_1.requirePanel)("super"), admin_audit_controller_js_1.getAuditLogs);

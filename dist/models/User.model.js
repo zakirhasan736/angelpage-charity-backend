@@ -46,6 +46,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
+const accountSecurity_js_1 = require("./plugins/accountSecurity.js");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 // Address Schema
 const addressSchema = new mongoose_1.Schema({
@@ -55,6 +56,8 @@ const addressSchema = new mongoose_1.Schema({
     city: { type: String, required: true },
     country: { type: String, required: true },
     postcode: { type: String, required: true },
+    // US state / province (optional; UK addresses leave it blank)
+    state: { type: String, default: "" },
 });
 // Payment Method Schema — never store card numbers or CVV
 const paymentMethodSchema = new mongoose_1.Schema({
@@ -113,7 +116,7 @@ const userSchema = new mongoose_1.Schema({
     dateBirth: { type: String },
     verified: { type: Boolean, default: false },
     canBlog: { type: Boolean, default: false },
-    country: { type: String, default: "United Kingdom" },
+    country: { type: String, default: "United States" },
     addresses: [addressSchema],
     payments: [paymentMethodSchema],
     listedProducts: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "Product" }],
@@ -142,4 +145,6 @@ userSchema.methods.comparePassword = function (password) {
         return bcryptjs_1.default.compare(password, this.password);
     });
 };
+// two-step sign-in, token revocation, and secrets stripped from JSON
+userSchema.plugin(accountSecurity_js_1.accountSecurityPlugin);
 exports.default = mongoose_1.default.model("User", userSchema);

@@ -58,7 +58,7 @@ const PLATFORM_FN = {
 };
 const buildGalleryPayload = (item) => {
     var _a;
-    const base = process.env.FRONTEND_BASE_URL || "https://www.angelpage.co.uk";
+    const base = process.env.FRONTEND_BASE_URL || "https://www.angelpage.shop";
     const shareUrl = `${base}/reels?item=${item.slug}`;
     const isVideo = ["video", "reel"].includes((_a = item.media) === null || _a === void 0 ? void 0 : _a.mediaType);
     return {

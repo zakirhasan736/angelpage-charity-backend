@@ -14,6 +14,7 @@ const jobQueue_service_js_1 = require("../services/jobQueue.service.js");
 const affiliate_controller_js_1 = require("../api/affiliate/affiliate.controller.js");
 const socialPosts_controller_js_1 = require("../api/social/socialPosts.controller.js");
 const gallery_controller_js_1 = require("../api/gallery/gallery.controller.js");
+const creatorSocialPost_service_js_1 = require("../services/creatorSocialPost.service.js");
 function startWorkers() {
     return __awaiter(this, void 0, void 0, function* () {
         yield (0, jobQueue_service_js_1.initJobQueue)();
@@ -21,5 +22,6 @@ function startWorkers() {
         (0, jobQueue_service_js_1.registerJobHandler)("social-post", socialPosts_controller_js_1.runSocialPostJob);
         (0, jobQueue_service_js_1.registerJobHandler)("gallery-social-post", gallery_controller_js_1.runGallerySocialPostJob);
         (0, jobQueue_service_js_1.registerJobHandler)("scheduled-social-post", socialPosts_controller_js_1.runScheduledSocialPostJob);
+        (0, jobQueue_service_js_1.registerJobHandler)("creator-social-post", creatorSocialPost_service_js_1.runCreatorSocialPostJob);
     });
 }

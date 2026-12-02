@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.runGallerySocialPostJob = exports.deleteGalleryItem = exports.shareGalleryItem = exports.publishGalleryItem = exports.createGalleryItem = exports.getAdminGallery = exports.getMyGallery = exports.getGalleryBySlug = exports.getPublishedGallery = void 0;
+exports.runGallerySocialPostJob = exports.importGalleryItems = exports.deleteGalleryItem = exports.shareGalleryItem = exports.publishGalleryItem = exports.createGalleryItem = exports.getAdminGallery = exports.getMyGallery = exports.getGalleryBySlug = exports.getPublishedGallery = exports.authorDisplayName = exports.getAuthorProfile = void 0;
 const fs_1 = __importDefault(require("fs"));
 const GalleryItem_model_js_1 = __importDefault(require("../../models/GalleryItem.model.js"));
 const Product_model_1 = __importDefault(require("../../models/Product.model"));
@@ -26,6 +26,28 @@ const socialPosting_service_js_1 = require("../../services/socialPosting.service
 const gallerySocial_service_js_1 = require("../../services/gallerySocial.service.js");
 Object.defineProperty(exports, "runGallerySocialPostJob", { enumerable: true, get: function () { return gallerySocial_service_js_1.runGallerySocialPostJob; } });
 const jobQueue_service_js_1 = require("../../services/jobQueue.service.js");
+const socialVideoProviders_service_js_1 = require("../../services/socialVideoProviders.service.js");
+const socialConnect_controller_js_1 = require("../socialConnect/socialConnect.controller.js");
+const creatorSocialPost_service_js_1 = require("../../services/creatorSocialPost.service.js");
+const mongoose_1 = __importDefault(require("mongoose"));
+/** A product the poster is allowed to tag: their own listing (admins: any live listing). */
+const assertTaggableProduct = (productId, req, owner) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!productId)
+        return undefined;
+    if (!mongoose_1.default.isValidObjectId(productId)) {
+        const e = new Error("That product wasn't found.");
+        e.status = 400;
+        throw e;
+    }
+    const p = yield Product_model_1.default.findById(productId).select("seller charity status");
+    const mine = p && [p.seller, p.charity].some((x) => x && String(x) === String(owner.ownerId));
+    if (!p || (!mine && !(0, adminRoles_js_1.isAdminRole)(req.user.role))) {
+        const e = new Error("You can only tag your own listings.");
+        e.status = 403;
+        throw e;
+    }
+    return p._id;
+});
 const slugify = (text) => text
     .toLowerCase()
     .trim()
@@ -44,6 +66,7 @@ const getAuthorProfile = (authorId, authorRole) => __awaiter(void 0, void 0, voi
             return null;
     }
 });
+exports.getAuthorProfile = getAuthorProfile;
 const authorDisplayName = (profile, role) => {
     if (!profile)
         return "Angelpage";
@@ -51,6 +74,7 @@ const authorDisplayName = (profile, role) => {
         return profile.charityName || profile.firstName || "Charity";
     return `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "Creator";
 };
+exports.authorDisplayName = authorDisplayName;
 const parseKind = (kind, mimeType) => {
     if (kind === "reel" || kind === "document" || kind === "photo")
         return kind;
@@ -121,7 +145,7 @@ const getPublishedGallery = (req, res) => __awaiter(void 0, void 0, void 0, func
         if (tag)
             query.tags = tag;
         const items = yield GalleryItem_model_js_1.default.find(query)
-            .sort({ publishedAt: -1, createdAt: -1 })
+            .sort({ isDemo: 1, publishedAt: -1, createdAt: -1 })
             .limit(Number(limit))
             .skip((Number(page) - 1) * Number(limit))
             .lean();
@@ -209,7 +233,7 @@ const createGalleryItem = (req, res) => __awaiter(void 0, void 0, void 0, functi
     var _a, _b;
     try {
         const { userId, role } = req.user;
-        const { title, caption, kind, tags, productId, socialPosting, publishNow } = req.body;
+        const { title, caption, kind, tags, productId, socialPosting, crossPost, publishNow } = req.body;
         if (!(title === null || title === void 0 ? void 0 : title.trim())) {
             return res.status(400).json({ message: "Title is required." });
         }
@@ -220,7 +244,7 @@ const createGalleryItem = (req, res) => __awaiter(void 0, void 0, void 0, functi
             ? (0, charityAccess_js_1.resolveCharityId)(req.user)
             : userId;
         const authorRole = (0, charityAccess_js_1.isCharityAccountRole)(role) ? "CHARITY" : role;
-        const profile = yield getAuthorProfile(authorId, authorRole);
+        const profile = yield (0, exports.getAuthorProfile)(authorId, authorRole);
         const media = yield uploadMedia(req.file, kind);
         cleanupFile(req.file);
         let slug = slugify(title);
@@ -240,25 +264,29 @@ const createGalleryItem = (req, res) => __awaiter(void 0, void 0, void 0, functi
             media,
             kind: parsedKind,
             tags: parseTags(tags),
-            productId: productId || undefined,
+            productId: yield assertTaggableProduct(productId, req, { ownerId: authorId }),
             charityId: authorRole === "CHARITY" ? authorId : undefined,
             authorId,
             authorRole,
-            authorName: authorDisplayName(profile, authorRole),
+            authorName: (0, exports.authorDisplayName)(profile, authorRole),
             authorAvatar: (profile === null || profile === void 0 ? void 0 : profile.profileImage) || "",
             status,
             publishedAt: status === "published" ? new Date() : undefined,
             socialPosting: Object.assign(Object.assign({}, (0, socialPosting_service_js_1.parseSocialPostingInput)(socialPosting)), { autoPostOnPublish: true, twitter: false }),
+            crossPost: (0, creatorSocialPost_service_js_1.parseCrossPost)(crossPost, creatorSocialPost_service_js_1.REEL_TARGETS),
         });
         if (status === "published" && ((_b = item.socialPosting) === null || _b === void 0 ? void 0 : _b.autoPostOnPublish)) {
             yield (0, gallerySocial_service_js_1.queueGallerySocialPost)(item, (0, adminRoles_js_1.isAdminRole)(role) ? "admin" : "auto");
+        }
+        if (status === "published") {
+            (0, creatorSocialPost_service_js_1.queueCreatorSocialPost)("reel", item._id).catch((e) => console.error("creator reel queue:", e.message));
         }
         res.status(201).json({ message: "Gallery item saved.", item });
     }
     catch (error) {
         cleanupFile(req.file);
         console.error("createGalleryItem:", error);
-        res.status(500).json({ message: error.message || "Failed to create gallery item." });
+        res.status(error.status || 500).json({ message: error.message || "Failed to create gallery item." });
     }
 });
 exports.createGalleryItem = createGalleryItem;
@@ -274,6 +302,7 @@ const publishGalleryItem = (req, res) => __awaiter(void 0, void 0, void 0, funct
         if (((_a = item.socialPosting) === null || _a === void 0 ? void 0 : _a.autoPostOnPublish) !== false) {
             yield (0, gallerySocial_service_js_1.queueGallerySocialPost)(item, "admin");
         }
+        (0, creatorSocialPost_service_js_1.queueCreatorSocialPost)("reel", item._id, "admin").catch((e) => console.error("creator reel queue:", e.message));
         res.json({ message: "Published.", item });
     }
     catch (error) {
@@ -327,3 +356,117 @@ const deleteGalleryItem = (req, res) => __awaiter(void 0, void 0, void 0, functi
     }
 });
 exports.deleteGalleryItem = deleteGalleryItem;
+/** Copy a platform thumbnail to Cloudinary (TikTok/Instagram thumbnail URLs expire). */
+const persistThumbnail = (url) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!url)
+        return "";
+    try {
+        const r = yield cloudinary_1.default.uploader.upload(url, { folder: "gallery/thumbnails" });
+        return r.secure_url;
+    }
+    catch (_a) {
+        return url;
+    }
+});
+/**
+ * POST /gallery/import
+ * Body: { url } for a pasted link, or { provider, videoIds: [] } for videos picked
+ * from a connected account; plus optional title, caption, tags, publishNow.
+ * Videos are embedded with the platform player; nothing is downloaded.
+ */
+const importGalleryItems = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { role } = req.user;
+        const { url, provider, videoIds, title, caption, tags, publishNow, productId, productIds } = req.body || {};
+        const owner = (0, socialConnect_controller_js_1.ownerOf)(req.user);
+        const authorId = owner.ownerId;
+        const authorRole = owner.ownerRole;
+        const profile = yield (0, exports.getAuthorProfile)(authorId, authorRole);
+        let picked = [];
+        if (url) {
+            const r = yield (0, socialVideoProviders_service_js_1.resolveLink)(url);
+            picked = [Object.assign(Object.assign({}, r), { caption: "" })];
+        }
+        else if (provider && Array.isArray(videoIds) && videoIds.length) {
+            if (!socialVideoProviders_service_js_1.IMPORT_PROVIDERS.includes(provider))
+                return res.status(400).json({ message: "Videos can't be imported from this platform." });
+            const wanted = new Set(videoIds.map(String).slice(0, 20));
+            const token = yield (0, socialConnect_controller_js_1.accessTokenFor)(owner, provider);
+            // only videos that really belong to the connected account
+            let cursor;
+            for (let page = 0; page < 6 && wanted.size > picked.length; page += 1) {
+                const r = yield (0, socialVideoProviders_service_js_1.listVideos)(provider, token, { cursor });
+                r.items.filter((v) => wanted.has(String(v.id))).forEach((v) => picked.push({ provider, externalId: String(v.id), title: v.title, caption: v.caption, thumbnailUrl: v.thumbnailUrl, permalink: v.permalink, embedUrl: v.embedUrl, durationSec: v.durationSec }));
+                if (!r.nextCursor)
+                    break;
+                cursor = r.nextCursor;
+            }
+            if (!picked.length)
+                return res.status(404).json({ message: "Those videos weren't found on your account." });
+        }
+        else {
+            return res.status(400).json({ message: "Paste a link or pick videos to import." });
+        }
+        // product tags: one for all, or per video { [videoId]: productId }
+        const tagFor = {};
+        for (const v of picked) {
+            const pid = (productIds && typeof productIds === "object" && productIds[v.externalId]) || productId;
+            tagFor[v.externalId] = yield assertTaggableProduct(pid, req, owner);
+        }
+        const status = (0, adminRoles_js_1.isAdminRole)(role) && (publishNow === true || publishNow === "true") ? "published" : "pending_review";
+        const created = [];
+        const skipped = [];
+        for (const v of picked) {
+            const exists = yield GalleryItem_model_js_1.default.findOne({ authorId, "media.source": v.provider, "media.externalId": v.externalId }).select("_id");
+            if (exists) {
+                skipped.push(v.externalId);
+                continue;
+            }
+            const itemTitle = (picked.length === 1 && (title === null || title === void 0 ? void 0 : title.trim())) || v.title || "Community story";
+            let slug = slugify(itemTitle) || "story";
+            if (yield GalleryItem_model_js_1.default.findOne({ slug }))
+                slug = `${slug}-${Date.now().toString(36)}`;
+            const item = yield GalleryItem_model_js_1.default.create({
+                title: itemTitle.slice(0, 140),
+                slug,
+                caption: (picked.length === 1 && caption) || v.caption || "",
+                media: {
+                    url: v.permalink || v.embedUrl,
+                    mediaType: "reel",
+                    thumbnailUrl: yield persistThumbnail(v.thumbnailUrl),
+                    durationSec: v.durationSec,
+                    source: v.provider,
+                    externalId: v.externalId,
+                    embedUrl: v.embedUrl,
+                    permalink: v.permalink,
+                },
+                kind: "reel",
+                productId: tagFor[v.externalId],
+                tags: parseTags(tags).length ? parseTags(tags) : [tagFor[v.externalId] ? "product" : "impact"],
+                charityId: authorRole === "CHARITY" ? authorId : undefined,
+                authorId,
+                authorRole,
+                authorName: (0, exports.authorDisplayName)(profile, authorRole),
+                authorAvatar: (profile === null || profile === void 0 ? void 0 : profile.profileImage) || "",
+                status,
+                publishedAt: status === "published" ? new Date() : undefined,
+                // already on the platform, so no cross-posting back out
+                socialPosting: { facebook: false, instagram: false, tiktok: false, twitter: false, autoPostOnPublish: false },
+                crossPost: { tiktok: false, instagram: false, youtube: false, facebook: false },
+            });
+            created.push(item);
+        }
+        res.status(created.length ? 201 : 200).json({
+            message: created.length
+                ? `${created.length} video${created.length === 1 ? "" : "s"} ${status === "published" ? "published" : "sent for review"}.`
+                : "Already imported.",
+            items: created,
+            skipped,
+        });
+    }
+    catch (error) {
+        console.error("importGalleryItems:", error.message);
+        res.status(error.status || 400).json({ message: error.message || "Import failed." });
+    }
+});
+exports.importGalleryItems = importGalleryItems;

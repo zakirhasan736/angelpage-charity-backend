@@ -298,7 +298,7 @@ function fetchLatestCharityProducts(charityId_1, sellerId_1) {
                 charitySeller: sellerId,
                 title: p.title,
                 price: ((_b = p.price) === null || _b === void 0 ? void 0 : _b.value) || null,
-                currency: ((_c = p.price) === null || _c === void 0 ? void 0 : _c.currency) || 'GBP',
+                currency: ((_c = p.price) === null || _c === void 0 ? void 0 : _c.currency) || 'USD',
                 image: ((_d = p.image) === null || _d === void 0 ? void 0 : _d.imageUrl) || null,
                 thumbnailImages: ((_e = p.thumbnailImages) === null || _e === void 0 ? void 0 : _e.map(t => t.imageUrl)) || [],
                 additionalImages: ((_f = p.additionalImages) === null || _f === void 0 ? void 0 : _f.map(a => a.imageUrl)) || [],

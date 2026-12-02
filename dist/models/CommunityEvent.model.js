@@ -76,6 +76,7 @@ const communityEventSchema = new mongoose_1.Schema({
         default: "pending_review",
     },
     featuredOnHomepage: { type: Boolean, default: false },
+    isDemo: { type: Boolean, default: false, index: true },
     authorId: { type: mongoose_1.Schema.Types.ObjectId, required: true },
     authorRole: {
         type: String,

@@ -26,9 +26,15 @@ const addProductOnCart = (req, res) => __awaiter(void 0, void 0, void 0, functio
         return res.status(400).json({ error: "productId is required." });
     }
     try {
-        const product = yield Product_model_1.default.findById(productId).select("checkoutMode affiliateUrl ebayAffiliateUrl name");
+        const product = yield Product_model_1.default.findById(productId).select("checkoutMode affiliateUrl ebayAffiliateUrl name isDemo");
         if (!product) {
             return res.status(404).json({ error: "Product not found." });
+        }
+        if (product.isDemo) {
+            return res.status(400).json({
+                error: "This item is coming soon and can't be bought yet.",
+                code: "DEMO_PRODUCT",
+            });
         }
         if (product.checkoutMode === "ebay_redirect" ||
             product.checkoutMode === "affiliate_redirect") {

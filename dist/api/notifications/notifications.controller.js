@@ -12,10 +12,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.removeNotification = exports.markAllNotificationsAsRead = exports.getCurrentUserNotifications = exports.getAllUserNotifications = exports.createNotification = exports.notificationWebhook = void 0;
+exports.unregisterDevice = exports.registerDevice = exports.removeNotification = exports.markAllNotificationsAsRead = exports.getCurrentUserNotifications = exports.getAllUserNotifications = exports.createNotification = exports.notificationWebhook = void 0;
 const Notification_model_1 = __importDefault(require("../../models/Notification.model"));
 const socket_1 = require("../../config/socket");
 const notifyUser_js_1 = require("../../utils/notifyUser.js");
+const DeviceToken_model_1 = __importDefault(require("../../models/DeviceToken.model"));
+const nativePush_service_js_1 = require("../../services/nativePush.service.js");
 const notificationWebhook = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const secret = process.env.NOTIFICATION_WEBHOOK_SECRET;
     const provided = req.get("x-angelpage-hook-secret");
@@ -53,6 +55,11 @@ const createNotification = (req, res) => __awaiter(void 0, void 0, void 0, funct
         yield notification.save();
         // Emit to recipient's personal room for targeted delivery
         (0, socket_1.getIO)().to(`user:${recipientId}`).emit('new-notification', notification);
+        (0, nativePush_service_js_1.sendNativePush)(recipientId, {
+            title: (0, nativePush_service_js_1.titleForType)(notificationType),
+            body: message,
+            data: Object.assign({ type: notificationType, notificationId: String(notification._id) }, (metadata || {})),
+        }).catch(() => { });
         res.status(201).json({ success: true, notification });
     }
     catch (error) {
@@ -163,3 +170,39 @@ const removeNotification = (req, res) => __awaiter(void 0, void 0, void 0, funct
     }
 });
 exports.removeNotification = removeNotification;
+// Register (or refresh) a phone for native push. Body: { token, platform, environment, appVersion, locale }
+const registerDevice = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b;
+    const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
+    const role = (_b = req.user) === null || _b === void 0 ? void 0 : _b.role;
+    const { token, platform = "ios", environment = "production", appVersion, locale } = req.body || {};
+    if (!userId || !role)
+        return res.status(401).json({ error: "Sign in required." });
+    if (!token || typeof token !== "string" || token.length < 32 || token.length > 512) {
+        return res.status(400).json({ error: "A valid device token is required." });
+    }
+    if (!["ios", "android"].includes(platform) || !["production", "sandbox"].includes(environment)) {
+        return res.status(400).json({ error: "Invalid platform or environment." });
+    }
+    try {
+        const device = yield DeviceToken_model_1.default.findOneAndUpdate({ token }, { userId: String(userId), role, platform, environment, appVersion, locale, lastSeenAt: new Date() }, { upsert: true, new: true, setDefaultsOnInsert: true });
+        res.status(201).json({ success: true, deviceId: device._id });
+    }
+    catch (_c) {
+        res.status(500).json({ error: "Could not register device." });
+    }
+});
+exports.registerDevice = registerDevice;
+// Remove a phone on sign-out.
+const unregisterDevice = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
+    try {
+        yield DeviceToken_model_1.default.deleteOne({ token: req.params.token, userId: String(userId) });
+        res.json({ success: true });
+    }
+    catch (_b) {
+        res.status(500).json({ error: "Could not remove device." });
+    }
+});
+exports.unregisterDevice = unregisterDevice;

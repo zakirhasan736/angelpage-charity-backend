@@ -49,7 +49,7 @@ function linkGuestOrdersToAccount(userId_1, email_1) {
                     name: addr.name || orders[0].guestName || user.firstName || "",
                     address: addr.address,
                     city: addr.city || "",
-                    country: addr.country || "United Kingdom",
+                    country: addr.country || "United States",
                     postcode: addr.postcode,
                 });
                 yield user.save();

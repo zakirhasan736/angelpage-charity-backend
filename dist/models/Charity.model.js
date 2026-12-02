@@ -46,6 +46,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
+const accountSecurity_js_1 = require("./plugins/accountSecurity.js");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const uuid_1 = require("uuid");
 // Address schema for embedding
@@ -56,6 +57,8 @@ const addressSchema = new mongoose_1.Schema({
     city: { type: String, required: true },
     country: { type: String, required: true },
     postcode: { type: String, required: true },
+    // US state / province (optional; UK addresses leave it blank)
+    state: { type: String, default: "" },
 });
 // Payment method schema — billing metadata only (no PAN/CVV)
 const paymentMethodSchema = new mongoose_1.Schema({
@@ -114,7 +117,7 @@ const charitySchema = new mongoose_1.Schema({
     dateBirth: { type: String, required: false },
     verified: { type: Boolean, default: false },
     canBlog: { type: Boolean, default: false },
-    country: { type: String, default: "United Kingdom" },
+    country: { type: String, default: "United States" },
     addresses: [addressSchema],
     payments: [paymentMethodSchema],
     charityName: { type: String, required: false },
@@ -183,4 +186,6 @@ charitySchema.methods.comparePassword = function (password) {
         return bcryptjs_1.default.compare(password, this.password);
     });
 };
+// two-step sign-in, token revocation, and secrets stripped from JSON
+charitySchema.plugin(accountSecurity_js_1.accountSecurityPlugin);
 exports.default = mongoose_1.default.model("Charity", charitySchema);
