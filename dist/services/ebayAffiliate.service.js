@@ -43,7 +43,7 @@ function fetchEbayCuratedFeed() {
         const res = yield (0, node_fetch_1.default)(url.toString(), {
             headers: {
                 Authorization: `Bearer ${token}`,
-                "X-EBAY-C-MARKETPLACE-ID": "EBAY_GB",
+                "X-EBAY-C-MARKETPLACE-ID": process.env.EBAY_MARKETPLACE_ID || "EBAY_US",
                 "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${CAMPAIGN_ID},affiliateReferenceId=${AFFILIATE_REFERENCE_ID}`,
             },
         });
@@ -60,7 +60,7 @@ function fetchEbayCuratedFeed() {
                 ebayItemId: item.itemId || item.legacyItemId,
                 title: item.title,
                 price: ((_a = item.price) === null || _a === void 0 ? void 0 : _a.value) ? parseFloat(item.price.value) : null,
-                currency: ((_b = item.price) === null || _b === void 0 ? void 0 : _b.currency) || "GBP",
+                currency: ((_b = item.price) === null || _b === void 0 ? void 0 : _b.currency) || "USD",
                 imageUrl: ((_c = item.image) === null || _c === void 0 ? void 0 : _c.imageUrl) || ((_e = (_d = item.thumbnailImages) === null || _d === void 0 ? void 0 : _d[0]) === null || _e === void 0 ? void 0 : _e.imageUrl),
                 itemWebUrl: item.itemAffiliateWebUrl || item.itemWebUrl,
                 condition: item.condition,

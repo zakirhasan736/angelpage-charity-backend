@@ -5,11 +5,12 @@
 		"esModuleInterop": true, // Enable this option
 		"skipLibCheck": true, // Skip type checking of declaration files
 		"allowJs": true,
+		"resolveJsonModule": true, // ship src/seed/demo/*.json with the build (demo content sync)
 		"forceConsistentCasingInFileNames": true, // Ensure consistent casing in file names
 		"strict": true, // Enable all strict type checking options
 		"outDir": "./dist", // Output directory for compiled files
 		"rootDir": "./src" // Input directory for source files
 	},
-	"include": ["src/**/*.ts", "src/**/*.js"],
+	"include": ["src/**/*.ts", "src/**/*.js", "src/seed/demo/*.json"],
 	"exclude": ["node_modules"]
 }

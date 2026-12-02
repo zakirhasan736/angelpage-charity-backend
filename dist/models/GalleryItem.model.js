@@ -16,6 +16,15 @@ const mediaSchema = new mongoose_1.default.Schema({
     thumbnailUrl: { type: String, default: "" },
     durationSec: { type: Number },
     altText: { type: String, default: "" },
+    // where the video lives: our own upload, or embedded from a platform
+    source: {
+        type: String,
+        enum: ["upload", "tiktok", "instagram", "youtube"],
+        default: "upload",
+    },
+    externalId: { type: String, default: "" },
+    embedUrl: { type: String, default: "" },
+    permalink: { type: String, default: "" },
 }, { _id: false });
 const galleryItemSchema = new mongoose_1.default.Schema({
     title: { type: String, required: true, trim: true },
@@ -51,7 +60,16 @@ const galleryItemSchema = new mongoose_1.default.Schema({
     },
     publishedAt: { type: Date },
     featured: { type: Boolean, default: false },
+    // sample reel from `npm run seed:demo`
+    isDemo: { type: Boolean, default: false, index: true },
     viewCount: { type: Number, default: 0 },
+    // post this reel to the author's own connected accounts when published
+    crossPost: {
+        tiktok: { type: Boolean, default: true },
+        instagram: { type: Boolean, default: true },
+        youtube: { type: Boolean, default: true },
+        facebook: { type: Boolean, default: true },
+    },
     socialPosting: {
         facebook: { type: Boolean, default: true },
         instagram: { type: Boolean, default: true },
@@ -62,4 +80,6 @@ const galleryItemSchema = new mongoose_1.default.Schema({
 }, { timestamps: true });
 galleryItemSchema.index({ status: 1, publishedAt: -1 });
 galleryItemSchema.index({ kind: 1, status: 1 });
+// one import per external video per author
+galleryItemSchema.index({ authorId: 1, "media.source": 1, "media.externalId": 1 }, { unique: true, partialFilterExpression: { "media.externalId": { $gt: "" } } });
 exports.default = mongoose_1.default.model("GalleryItem", galleryItemSchema);

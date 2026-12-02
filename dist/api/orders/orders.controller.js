@@ -70,16 +70,22 @@ function verifyStripePaymentForOrder(order, paymentIntentId) {
     });
 }
 const createOrder = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
     function generateNumericId() {
         return Math.floor(Math.random() * 1000000000); // Generates a 9-digit numeric ID
     }
-    const { buyerId, guestEmail, guestName, products, shippingAddress, paymentMethod, carrierCode, serviceCode, shipmentCost, 
+    let { buyerId, guestEmail, guestName, products, shippingAddress, paymentMethod, carrierCode, serviceCode, shipmentCost, 
     // combinedDimensions,
     // totalWeight,
-    paymentConfirmedAt, packageCode = "package", adminAccountId = process.env.STRIPE_ADMIN_ACCOUNT_ID, } = req.body;
+    paymentConfirmedAt, packageCode = "package", } = req.body;
+    // Platform account is server config only, never taken from the client.
+    const adminAccountId = process.env.STRIPE_ADMIN_ACCOUNT_ID;
+    // Signed-in orders belong to the token's user, not to a buyerId in the body.
+    if ((_a = req.user) === null || _a === void 0 ? void 0 : _a.userId)
+        buyerId = String(req.user.userId);
     const isGuestOrder = !buyerId;
-    const resolvedShipmentCost = Number(shipmentCost) || 0;
+    // Shipping is quoted by /orders/get-shipping-rate; keep it sane until it is re-quoted here.
+    const resolvedShipmentCost = Math.min(Math.max(Number(shipmentCost) || 0, 0), 500);
     try {
         if (!products ||
             products.length === 0 ||
@@ -104,42 +110,62 @@ const createOrder = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
             if (!product.productId) {
                 return res.status(400).json({ error: "Invalid product in order." });
             }
-            const listing = yield Product_model_1.default.findById(product.productId).select("seller charity weight dimensions sellerSharePercent fulfillmentType sellAreas");
+            const listing = yield Product_model_1.default.findById(product.productId).select("seller charity weight dimensions sellerSharePercent fulfillmentType sellAreas price status isArchived stockRemaining quantity checkoutMode name isDemo");
             if (!listing) {
                 return res.status(400).json({
                     error: `Product not found: ${product.productId}`,
                 });
             }
+            if (listing.status !== "LIVE" || listing.isArchived) {
+                return res.status(400).json({ error: `"${listing.name}" is no longer available.` });
+            }
+            // Sample listings (demo seed) look like real items but are never for sale.
+            if (listing.isDemo) {
+                return res.status(400).json({ error: `"${listing.name}" is coming soon and can't be bought yet.` });
+            }
+            if (listing.checkoutMode === "ebay_redirect" || listing.checkoutMode === "affiliate_redirect") {
+                return res.status(400).json({ error: `"${listing.name}" is sold on the partner site, not through Angelpage checkout.` });
+            }
+            // Price, quantity, seller and charity come from the listing, never the client.
+            const quantity = Math.max(1, Math.floor(Number(product.quantity) || 1));
+            const available = Number((_c = (_b = listing.stockRemaining) !== null && _b !== void 0 ? _b : listing.quantity) !== null && _c !== void 0 ? _c : 1);
+            if (quantity > available) {
+                return res.status(400).json({ error: `Only ${available} of "${listing.name}" left.` });
+            }
+            const unitPrice = Number(listing.price);
+            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+                return res.status(400).json({ error: `"${listing.name}" has no valid price.` });
+            }
             if (!isGuestOrder) {
-                const sellerId = (_a = listing.seller) === null || _a === void 0 ? void 0 : _a.toString();
-                const charitySellerId = (_b = listing.charity) === null || _b === void 0 ? void 0 : _b.toString();
+                const sellerId = (_d = listing.seller) === null || _d === void 0 ? void 0 : _d.toString();
+                const charitySellerId = (_e = listing.charity) === null || _e === void 0 ? void 0 : _e.toString();
                 if (sellerId === buyerId || charitySellerId === buyerId) {
                     return res
                         .status(400)
                         .json({ error: "You cannot purchase your own listing." });
                 }
             }
-            const charityId = product.charity || listing.charity;
+            const charityId = listing.charity;
             if (!charityId) {
                 return res.status(400).json({
                     error: "Product is missing charity association.",
                 });
             }
-            const productWeight = (_c = product.weight) !== null && _c !== void 0 ? _c : listing.weight;
-            const productDimensions = (_d = product.dimensions) !== null && _d !== void 0 ? _d : listing.dimensions;
-            const totalCost = product.price * product.quantity;
-            const split = (0, profitSplit_js_1.calculateProfitSplit)(totalCost, (_e = listing.sellerSharePercent) !== null && _e !== void 0 ? _e : 0);
+            const productWeight = (_f = listing.weight) !== null && _f !== void 0 ? _f : product.weight;
+            const productDimensions = (_g = listing.dimensions) !== null && _g !== void 0 ? _g : product.dimensions;
+            const totalCost = Math.round(unitPrice * quantity * 100) / 100;
+            const split = (0, profitSplit_js_1.calculateProfitSplit)(totalCost, (_h = listing.sellerSharePercent) !== null && _h !== void 0 ? _h : 0);
             const charityProfit = split.charityProfit;
             const adminFee = split.platformFee;
             const sellerProfit = split.sellerProfit;
-            const totalWeight = parseFloat(productWeight || 0) * product.quantity;
-            enrichedProducts.push(Object.assign(Object.assign({}, product), { seller: product.seller || listing.seller || null, charity: charityId, weight: productWeight, totalProductCost: totalCost, charityProfit,
+            const totalWeight = parseFloat(productWeight || 0) * quantity;
+            enrichedProducts.push(Object.assign(Object.assign({}, product), { price: unitPrice, quantity, seller: listing.seller || null, charity: charityId, weight: productWeight, totalProductCost: totalCost, charityProfit,
                 sellerProfit,
                 adminFee,
                 totalWeight, dimensions: {
                     length: parseFloat((productDimensions === null || productDimensions === void 0 ? void 0 : productDimensions.depth) || 0),
                     width: parseFloat((productDimensions === null || productDimensions === void 0 ? void 0 : productDimensions.width) || 0),
-                    height: parseFloat((productDimensions === null || productDimensions === void 0 ? void 0 : productDimensions.height) || 0) * product.quantity,
+                    height: parseFloat((productDimensions === null || productDimensions === void 0 ? void 0 : productDimensions.height) || 0) * quantity,
                 } }));
         }
         // Calculate the total weight for all products
@@ -254,7 +280,7 @@ const createOrder = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
                 postalCode: shippingAddress.postcode,
                 country: shippingAddress.country,
             },
-            items: products.map(product => ({
+            items: enrichedProducts.map(product => ({
                 name: product.name,
                 quantity: product.quantity,
                 unitPrice: product.price,
@@ -288,9 +314,9 @@ const createOrder = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
             res.status(201).json(Object.assign(Object.assign({}, baseResponse), { message: "Order created successfully and synced with ShipStation" }));
         }
         catch (orderError) {
-            console.error("Error creating order in ShipStation:", ((_f = orderError.response) === null || _f === void 0 ? void 0 : _f.data) || orderError.message);
+            console.error("Error creating order in ShipStation:", ((_j = orderError.response) === null || _j === void 0 ? void 0 : _j.data) || orderError.message);
             newOrder.status = "ShipStationOrderFailed";
-            newOrder.tags.push(`ShipStationOrderFailed: ${JSON.stringify(((_g = orderError.response) === null || _g === void 0 ? void 0 : _g.data) || orderError.message)}`);
+            newOrder.tags.push(`ShipStationOrderFailed: ${JSON.stringify(((_k = orderError.response) === null || _k === void 0 ? void 0 : _k.data) || orderError.message)}`);
             yield newOrder.save();
             res.status(201).json(Object.assign(Object.assign({}, baseResponse), { message: "Order created locally, but failed to sync with ShipStation" }));
         }

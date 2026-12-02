@@ -17,6 +17,7 @@ exports.mapAffiliateApiResponse = mapAffiliateApiResponse;
 exports.fetchAffiliateApi = fetchAffiliateApi;
 exports.appendAffiliateTracking = appendAffiliateTracking;
 const axios_1 = __importDefault(require("axios"));
+const safeOutboundUrl_js_1 = require("../utils/safeOutboundUrl.js");
 function getByPath(obj, path) {
     if (!path)
         return obj;
@@ -61,24 +62,36 @@ function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products") {
             "";
         if (!title || !price || Number.isNaN(price))
             return null;
+        const link = (0, safeOutboundUrl_js_1.cleanPublicUrl)(url);
+        if (!link)
+            return null; // without a working partner link it can't be bought
+        const img = (0, safeOutboundUrl_js_1.cleanPublicUrl)(image);
         return {
             externalId: String(id || title),
             name: String(title).slice(0, 200),
             price,
-            images: image ? [image] : [],
+            images: img ? [img] : [],
             additionalInfo: String(description).replace(/<[^>]+>/g, " ").slice(0, 500),
-            affiliateUrl: url,
-            category: item.category || item.product_type || "affiliate",
+            affiliateUrl: link,
+            category: item.category || item.product_type || "",
         };
     })
         .filter(Boolean);
 }
 function fetchAffiliateApi(_a) {
     return __awaiter(this, arguments, void 0, function* ({ apiUrl, apiKey, headers = {} }) {
+        const url = (0, safeOutboundUrl_js_1.cleanPublicUrl)(apiUrl);
+        if (!url) {
+            throw new Error("Enter a public http(s) API address.");
+        }
         const config = {
             method: "GET",
-            url: apiUrl,
+            url,
             timeout: 25000,
+            maxRedirects: 3,
+            maxContentLength: 15 * 1024 * 1024,
+            // never connect to private/internal addresses, also after a redirect
+            lookup: safeOutboundUrl_js_1.publicOnlyLookup,
             headers: Object.assign({ Accept: "application/json" }, headers),
         };
         if (apiKey) {

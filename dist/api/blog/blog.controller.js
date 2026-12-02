@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deletePost = exports.setCanBlog = exports.publishPost = exports.updatePost = exports.createPost = exports.getAdminPosts = exports.getMyPosts = exports.getPostBySlug = exports.getPublishedPosts = void 0;
+exports.deletePost = exports.setCanBlog = exports.publishPost = exports.updatePost = exports.createPost = exports.getAdminPosts = exports.getMyPosts = exports.getPostBySlug = exports.getBlogSitemap = exports.getPublishedPosts = void 0;
 const BlogPost_model_1 = __importDefault(require("../../models/BlogPost.model"));
 const User_model_1 = __importDefault(require("../../models/User.model"));
 const Charity_model_1 = __importDefault(require("../../models/Charity.model"));
@@ -64,6 +64,36 @@ const getPublishedPosts = (req, res) => __awaiter(void 0, void 0, void 0, functi
     }
 });
 exports.getPublishedPosts = getPublishedPosts;
+/** Published post URLs only, for the blog sitemap. */
+const getBlogSitemap = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 1000));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const query = { status: "published" };
+        const total = yield BlogPost_model_1.default.countDocuments(query);
+        const posts = yield BlogPost_model_1.default.find(query)
+            .sort({ publishedAt: -1, _id: 1 })
+            .select("slug publishedAt updatedAt")
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+        res.status(200).json({
+            posts: posts
+                .filter((post) => post.slug)
+                .map((post) => ({
+                slug: post.slug,
+                publishedAt: post.publishedAt || post.updatedAt,
+            })),
+            total,
+            page,
+            pages: Math.max(1, Math.ceil(total / limit) || 1),
+        });
+    }
+    catch (error) {
+        res.status(500).json({ message: "Failed to build blog sitemap." });
+    }
+});
+exports.getBlogSitemap = getBlogSitemap;
 const getPostBySlug = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const post = yield BlogPost_model_1.default.findOne({

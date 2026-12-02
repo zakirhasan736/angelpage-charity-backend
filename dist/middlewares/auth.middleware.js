@@ -26,7 +26,20 @@ const authMiddleware = (roles) => {
                 role: decoded.role,
                 charityId: decoded.charityId,
                 permissions: decoded.permissions || [],
+                mfa: decoded.mfa === true,
             };
+            // ADMIN_MFA_REQUIRED=true: admin sessions without two-step can only
+            // reach /api/auth (to set it up); everything else answers MFA_REQUIRED.
+            if (process.env.ADMIN_MFA_REQUIRED === "true" &&
+                (0, adminRoles_js_1.isAdminRole)(decoded.role) &&
+                decoded.mfa !== true &&
+                !String(req.originalUrl || "").startsWith("/api/auth/")) {
+                res.status(403).json({
+                    code: "MFA_REQUIRED",
+                    message: "Admins must use two-step sign-in. Turn it on in Account settings, then sign in again.",
+                });
+                return;
+            }
             if (roles) {
                 const userRole = decoded.role;
                 const allowed = roles.some(r => {

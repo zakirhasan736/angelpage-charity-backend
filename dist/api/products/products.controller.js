@@ -56,7 +56,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getAllProducts = exports.createProduct = void 0;
+exports.goToAffiliate = exports.trackAffiliateClick = exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getProductSitemap = exports.getAllProducts = exports.createProduct = void 0;
+const mongoose_1 = __importDefault(require("mongoose"));
+const affiliateUrl_js_1 = require("../../utils/affiliateUrl.js");
 // import { Request, Response } from "express";
 const Product_model_1 = __importDefault(require("../../models/Product.model"));
 const charityAccess_js_1 = require("../../utils/charityAccess.js");
@@ -64,6 +66,7 @@ const User_model_1 = __importDefault(require("../../models/User.model"));
 const Charity_model_1 = __importDefault(require("../../models/Charity.model"));
 const socialPosting_service_js_1 = require("../../services/socialPosting.service.js");
 const socialPosts_controller_js_1 = require("../../api/social/socialPosts.controller.js");
+const creatorSocialPost_service_js_1 = require("../../services/creatorSocialPost.service.js");
 const productReviews_controller_js_1 = require("./productReviews.controller.js");
 const marketingJourneys_service_js_1 = require("../../services/marketingJourneys.service.js");
 const notifyCharity_1 = require("../../utils/notifyCharity");
@@ -98,7 +101,7 @@ const parseFulfillmentType = (value) => {
 // Create a new product
 const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
-    const { name, price, charityProfit, category, charity, additionalInfo, subcategory, condition, brand, material, color, size, weight, dimensions, selectedCharityName, selectedCharityId, status, quantity, socialPosting, sellerSharePercent, fulfillmentType, sellAreas, } = req.body;
+    const { name, price, charityProfit, category, charity, additionalInfo, subcategory, condition, brand, material, color, size, weight, dimensions, selectedCharityName, selectedCharityId, status, quantity, socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas, } = req.body;
     const { userId, role } = req.user;
     try {
         if (!name || !price || !category) {
@@ -220,8 +223,12 @@ const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
             status: finalStatus,
             isArchived: false,
             socialPosting: (0, socialPosting_service_js_1.parseSocialPostingInput)(socialPosting),
+            crossPost: (0, creatorSocialPost_service_js_1.parseCrossPost)(crossPost, creatorSocialPost_service_js_1.PRODUCT_TARGETS),
         });
         const savedProduct = yield newProduct.save();
+        if (finalStatus === "LIVE") {
+            (0, creatorSocialPost_service_js_1.queueCreatorSocialPost)("product", savedProduct._id).catch((err) => console.error("Creator social queue failed:", err));
+        }
         // Add the product to the respective user or charity's listedProducts
         const model = role === "USER" ? User_model_1.default : Charity_model_1.default;
         yield model.findByIdAndUpdate(userId, {
@@ -277,7 +284,7 @@ const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function*
         const products = yield Product_model_1.default.find(query)
             .populate("seller", "firstName lastName profileImage addresses charityName")
             .populate("charity", "charityName charityID profileImage addresses")
-            .sort({ createdAt: -1 });
+            .sort({ isDemo: 1, createdAt: -1 });
         if (!products || products.length === 0) {
             return res.status(200).json({ products: [] });
         }
@@ -303,6 +310,58 @@ const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function*
     }
 });
 exports.getAllProducts = getAllProducts;
+/**
+ * Lean public product URLs for the sitemap: live, not archived, in stock.
+ *   ?page=&limit=            (limit ≤ 10000, default 5000)
+ *   ?category=women          one category (lets the frontend batch sitemaps by topic)
+ *   ?excludeCategories=a,b   everything outside the known categories
+ * Sorted by _id so items do not move between sitemap files when edited.
+ * Returns the first three image URLs for image sitemaps; echoes `category`
+ * so the frontend can tell this version supports filtering.
+ */
+const getProductSitemap = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const limit = Math.min(10000, Math.max(1, Number(req.query.limit) || 5000));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const category = typeof req.query.category === "string" ? req.query.category.trim().toLowerCase() : "";
+        const exclude = typeof req.query.excludeCategories === "string"
+            ? req.query.excludeCategories
+                .split(",")
+                .map((c) => c.trim().toLowerCase())
+                .filter(Boolean)
+            : [];
+        const filter = {
+            status: "LIVE",
+            isArchived: false,
+            $or: [{ stockRemaining: { $gt: 0 } }, { stockRemaining: { $exists: false } }],
+        };
+        if (category)
+            filter.category = { $regex: `^${category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" };
+        else if (exclude.length)
+            filter.category = { $nin: exclude.flatMap((c) => [c, c.charAt(0).toUpperCase() + c.slice(1)]) };
+        const total = yield Product_model_1.default.countDocuments(filter);
+        const products = yield Product_model_1.default.find(filter)
+            .select("slug updatedAt images.url")
+            .sort({ _id: 1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+        return res.status(200).json(Object.assign({ products: products.map((product) => ({
+                slug: product.slug || String(product._id),
+                updatedAt: product.updatedAt,
+                images: (product.images || [])
+                    .map((image) => image === null || image === void 0 ? void 0 : image.url)
+                    .filter(Boolean)
+                    .slice(0, 3),
+            })), total,
+            page, pages: Math.max(1, Math.ceil(total / limit) || 1) }, (category ? { category } : {})));
+    }
+    catch (error) {
+        console.error("Error building product sitemap:", error);
+        return res.status(500).json({ message: "Failed to build product sitemap." });
+    }
+});
+exports.getProductSitemap = getProductSitemap;
 // Fetch products by category (public access)
 const getProductsByCategory = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { category } = req.params;
@@ -312,7 +371,7 @@ const getProductsByCategory = (req, res) => __awaiter(void 0, void 0, void 0, fu
         const products = yield Product_model_1.default.find(query)
             .populate("seller", "firstName lastName userName profileImage  addresses charityName")
             .populate("charity", "charityName charityID profileImage   addresses")
-            .sort({ createdAt: -1 }); // Sort products by the latest creation date
+            .sort({ isDemo: 1, createdAt: -1 }); // Sort products by the latest creation date
         if (!products || products.length === 0) {
             return res.status(404).json({ message: "No products found for this category." });
         }
@@ -361,7 +420,7 @@ const getCategoryProducts = (req, res) => __awaiter(void 0, void 0, void 0, func
         const products = yield Product_model_1.default.find(query)
             .populate("seller", "firstName lastName userName profileImage  addresses charityName")
             .populate("charity", "charityName charityID profileImage   addresses")
-            .sort({ createdAt: -1 }); // Sort by creation date (newest first)
+            .sort({ isDemo: 1, createdAt: -1 }); // Sort by creation date (newest first)
         if (!products || products.length === 0) {
             return res.status(200).json({ products: [] });
         }
@@ -393,7 +452,7 @@ const getProductsByLatest = (_req, res) => __awaiter(void 0, void 0, void 0, fun
         const products = yield Product_model_1.default.find({ isArchived: false, status: "LIVE" })
             .populate("seller", "firstName lastName userName profileImage  addresses charityName")
             .populate("charity", "charityName charityID profileImage   addresses")
-            .sort({ createdAt: -1 })
+            .sort({ isDemo: 1, createdAt: -1 })
             .limit(10);
         if (!products || products.length === 0) {
             return res.status(404).json({ message: "No products found." });
@@ -425,7 +484,7 @@ const getRelatedProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
     const { category } = req.query;
     try {
         const products = yield Product_model_1.default.find({ category, isArchived: false, status: "LIVE" })
-            .sort({ createdAt: -1 })
+            .sort({ isDemo: 1, createdAt: -1 })
             .limit(10)
             .populate('charity', 'charityName profileImage');
         if (!products.length) {
@@ -492,13 +551,11 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 videos: product.videos || [],
                 checkoutMode: product.checkoutMode || "stripe",
                 ebayItemId: product.ebayItemId,
-                ebayAffiliateUrl: product.ebayAffiliateUrl ||
-                    (product.ebayItemId
-                        ? `https://www.ebay.co.uk/itm/${product.ebayItemId}${process.env.EBAY_CAMPAIGN_ID
-                            ? `?campid=${process.env.EBAY_CAMPAIGN_ID}&customid=angelpage`
-                            : ""}`
-                        : null),
+                ebayAffiliateUrl: product.ebayAffiliateUrl || (product.ebayItemId ? (0, affiliateUrl_js_1.affiliateOutUrl)(product) : null),
+                affiliateUrl: product.affiliateUrl || null,
+                outboundUrl: (0, affiliateUrl_js_1.affiliateOutUrl)(product),
                 isPromoted: product.isPromoted || false,
+                isDemo: Boolean(product.isDemo),
                 socialPosting: product.socialPosting,
                 reviewSummary,
                 category: product.category,
@@ -509,6 +566,9 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 color: product.color,
                 size: product.size,
                 status: product.status,
+                // lets the product page mark sold items noindex / SoldOut
+                isArchived: Boolean(product.isArchived),
+                stockRemaining: typeof product.stockRemaining === "number" ? product.stockRemaining : 1,
                 weight: product.weight,
                 dimensions: {
                     height: ((_c = product.dimensions) === null || _c === void 0 ? void 0 : _c.height) || null,
@@ -601,7 +661,7 @@ const editProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         if (product.isArchived) {
             return res.status(400).json({ message: "Cannot edit archived products" });
         }
-        const _f = req.body, { socialPosting, sellerSharePercent, fulfillmentType, sellAreas } = _f, rest = __rest(_f, ["socialPosting", "sellerSharePercent", "fulfillmentType", "sellAreas"]);
+        const _f = req.body, { socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas } = _f, rest = __rest(_f, ["socialPosting", "crossPost", "sellerSharePercent", "fulfillmentType", "sellAreas"]);
         Object.assign(product, rest);
         if (sellerSharePercent !== undefined) {
             product.sellerSharePercent = Math.min(100, Math.max(0, parseFloat(sellerSharePercent) || 0));
@@ -622,6 +682,9 @@ const editProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         }
         if (socialPosting !== undefined) {
             product.socialPosting = (0, socialPosting_service_js_1.parseSocialPostingInput)(socialPosting);
+        }
+        if (crossPost !== undefined) {
+            product.crossPost = (0, creatorSocialPost_service_js_1.parseCrossPost)(crossPost, creatorSocialPost_service_js_1.PRODUCT_TARGETS);
         }
         yield product.save();
         res.status(200).json({ message: "Product updated successfully", product });
@@ -831,6 +894,7 @@ const reviewProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
                 });
             }
             (0, socialPosts_controller_js_1.queueAutoPostNewListing)(product).catch((err) => console.error("Social auto-post queue failed:", err));
+            (0, creatorSocialPost_service_js_1.queueCreatorSocialPost)("product", product._id).catch((err) => console.error("Creator social queue failed:", err));
             if (product.seller) {
                 const seller = yield User_model_1.default.findById(product.seller).select("email firstName");
                 if (seller === null || seller === void 0 ? void 0 : seller.email) {
@@ -1022,3 +1086,43 @@ const bulkCreateProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
     });
 });
 exports.bulkCreateProducts = bulkCreateProducts;
+/**
+ * Affiliate hand-off. Counts the click and returns (POST) or redirects to (GET)
+ * the partner URL. GET /products/:productId/go is safe to put in shares and
+ * the iOS app; POST /products/:productId/affiliate-click suits beacons.
+ */
+const findAffiliateTarget = (productId) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!mongoose_1.default.Types.ObjectId.isValid(productId))
+        return null;
+    const product = yield Product_model_1.default.findById(productId).select("affiliateUrl ebayAffiliateUrl ebayItemId checkoutMode status isArchived").lean();
+    if (!(0, affiliateUrl_js_1.isAffiliateProduct)(product))
+        return null;
+    Product_model_1.default.updateOne({ _id: productId }, { $inc: { affiliateClicks: 1 } }).catch(() => { });
+    return (0, affiliateUrl_js_1.affiliateOutUrl)(product);
+});
+const trackAffiliateClick = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const url = yield findAffiliateTarget(req.params.productId);
+        if (!url)
+            return res.status(404).json({ message: "Not an affiliate product." });
+        return res.json({ url });
+    }
+    catch (_a) {
+        return res.status(500).json({ message: "Could not open the partner site." });
+    }
+});
+exports.trackAffiliateClick = trackAffiliateClick;
+const goToAffiliate = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const url = yield findAffiliateTarget(req.params.productId);
+        if (!url)
+            return res.redirect(302, `${process.env.FRONTEND_BASE_URL || "https://www.angelpage.shop"}/product`);
+        res.set("Cache-Control", "no-store");
+        res.set("X-Robots-Tag", "noindex, nofollow");
+        return res.redirect(302, url);
+    }
+    catch (_a) {
+        return res.status(500).json({ message: "Could not open the partner site." });
+    }
+});
+exports.goToAffiliate = goToAffiliate;

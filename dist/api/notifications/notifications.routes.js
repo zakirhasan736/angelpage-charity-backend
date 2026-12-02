@@ -17,5 +17,8 @@ router.get("/all", (0, auth_middleware_1.authMiddleware)(), notifications_contro
 // Mark all notifications as read
 router.patch("/read-all", (0, auth_middleware_1.authMiddleware)(), notifications_controller_1.markAllNotificationsAsRead);
 // Remove a specific notification
+// Native push devices for iOS (APNs) and Android (FCM). Declared before /:notificationId.
+router.post("/devices", (0, auth_middleware_1.authMiddleware)(), notifications_controller_1.registerDevice);
+router.delete("/devices/:token", (0, auth_middleware_1.authMiddleware)(), notifications_controller_1.unregisterDevice);
 router.delete("/:notificationId", (0, auth_middleware_1.authMiddleware)(), notifications_controller_1.removeNotification);
 exports.default = router;

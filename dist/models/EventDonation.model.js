@@ -44,7 +44,7 @@ const eventDonationSchema = new mongoose_1.Schema({
     fundId: { type: String, required: true },
     fundLabel: { type: String, required: true },
     amount: { type: Number, required: true, min: 1 },
-    currency: { type: String, default: "gbp" },
+    currency: { type: String, default: "usd" },
     donorName: { type: String, default: "Anonymous Angel" },
     donorEmail: { type: String, required: true },
     donorUserId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },

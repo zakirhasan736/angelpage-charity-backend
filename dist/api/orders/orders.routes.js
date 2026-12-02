@@ -3,14 +3,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const orders_controller_1 = require("./orders.controller");
 const auth_middleware_1 = require("../../middlewares/auth.middleware");
+const payments_js_1 = require("../../config/payments.js");
 const router = (0, express_1.Router)();
 // Create a new order
-router.post("/create", orders_controller_1.createOrder);
-router.post("/guest-create", orders_controller_1.createGuestOrder);
+// Signed-in checkout: the buyer is the token's user. Guests use /guest-create.
+router.post("/create", payments_js_1.requirePayments, (0, auth_middleware_1.authMiddleware)(), orders_controller_1.createOrder);
+router.post("/guest-create", payments_js_1.requirePayments, orders_controller_1.createGuestOrder);
 router.get("/guest-confirmation/:orderId", orders_controller_1.getGuestOrderConfirmation);
 // creat label for order endpoint
 router.post("/orders/get-shipping-rate", orders_controller_1.getRates);
-router.post("/orders/:orderId/createlabel", (0, auth_middleware_1.authMiddleware)(), orders_controller_1.createLabelForOrder);
+router.post("/orders/:orderId/createlabel", payments_js_1.requirePayments, (0, auth_middleware_1.authMiddleware)(), orders_controller_1.createLabelForOrder);
 router.get("/carrier", orders_controller_1.getCarriers);
 // Route to get services for a specific carrier
 router.get("/carriers/:carrierCode/services", orders_controller_1.getServices);

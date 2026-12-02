@@ -45,7 +45,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendStripeMissingInfoEmail = exports.accountUpdateEvent = exports.onBoarding = exports.releaseFunds = exports.automaticReleaseAfter14Days = exports.approveFundsRelease = exports.automaticMoveToHeldFunds = exports.processOrderDelivery = exports.OrderdeliverMark = exports.registerCharity = exports.uploadCharityList = exports.uploadMiddleware = exports.getCharityDetails = exports.getCharityList = exports.getStorefrontData = exports.deletePayment = exports.updatePayment = exports.addPayment = exports.deleteAddress = exports.updateAddress = exports.addAddress = exports.getCharityAdminInfo = exports.updateCharityAdminInfo = exports.getCharityProfile = exports.updateProfile = void 0;
+exports.sendStripeMissingInfoEmail = exports.accountUpdateEvent = exports.onBoarding = exports.releaseFunds = exports.automaticReleaseAfter14Days = exports.approveFundsRelease = exports.automaticMoveToHeldFunds = exports.processOrderDelivery = exports.OrderdeliverMark = exports.registerCharity = exports.uploadCharityList = exports.uploadMiddleware = exports.getCharityDetails = exports.getCharityList = exports.getCharitySitemap = exports.getStorefrontData = exports.deletePayment = exports.updatePayment = exports.addPayment = exports.deleteAddress = exports.updateAddress = exports.addAddress = exports.getCharityAdminInfo = exports.updateCharityAdminInfo = exports.getCharityProfile = exports.updateProfile = void 0;
 const multer_1 = __importDefault(require("multer"));
 const moment_1 = __importDefault(require("moment"));
 const cloudinary_1 = __importDefault(require("../../config/cloudinary"));
@@ -57,6 +57,7 @@ const stripe_1 = __importDefault(require("stripe"));
 const uuid_1 = require("uuid");
 const excel_js_1 = require("../../utils/excel.js");
 const sanitizePayment_js_1 = require("../../utils/sanitizePayment.js");
+const payments_js_1 = require("../../config/payments.js");
 const stripe = new stripe_1.default(process.env.STRIPE_SECRET_KEY, { apiVersion: '2020-08-27' });
 // Set up Multer for file uploads
 const upload = (0, multer_1.default)({
@@ -369,6 +370,35 @@ const getStorefrontData = (req, res) => __awaiter(void 0, void 0, void 0, functi
     }
 });
 exports.getStorefrontData = getStorefrontData;
+/** Lean storefront URLs for the sitemap. Skips the public charity directory payload. */
+const getCharitySitemap = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 5000));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const filter = { storefrontId: { $exists: true, $nin: [null, ""] } };
+        const total = yield Charity_model_1.default.countDocuments(filter);
+        const charities = yield Charity_model_1.default.find(filter)
+            .select("storefrontId updatedAt")
+            .sort({ updatedAt: -1, _id: 1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+        return res.status(200).json({
+            charities: charities.map((charity) => ({
+                storefrontId: charity.storefrontId,
+                updatedAt: charity.updatedAt,
+            })),
+            total,
+            page,
+            pages: Math.max(1, Math.ceil(total / limit) || 1),
+        });
+    }
+    catch (error) {
+        console.error("Error building charity sitemap:", error);
+        return res.status(500).json({ message: "Failed to build charity sitemap." });
+    }
+});
+exports.getCharitySitemap = getCharitySitemap;
 // Get Charities with Pagination and Search
 const getCharityList = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -388,7 +418,7 @@ const getCharityList = (req, res) => __awaiter(void 0, void 0, void 0, function*
         const charities = yield Charity_model_1.default.find(searchQuery)
             .skip(skip) // Skip the number of documents based on page and limit
             .limit(pageLimit) // Limit the number of results per page
-            .select('charityName charityNumber description phoneNumber websiteLink profileImage charityBannerImage')
+            .select('charityName charityNumber description phoneNumber websiteLink profileImage charityBannerImage storefrontId')
             .lean(); // Use lean for better performance
         // Get the total number of charities to calculate the total pages
         const totalCharities = yield Charity_model_1.default.countDocuments(searchQuery);
@@ -662,7 +692,7 @@ const automaticMoveToHeldFunds = () => __awaiter(void 0, void 0, void 0, functio
                 },
                 $set: { holdDate: new Date() },
             });
-            console.log(`Moved £${charity.upcomingFunds} to totalHeldFunds for charity ${charity.charityName}`);
+            console.log(`Moved $${charity.upcomingFunds} to totalHeldFunds for charity ${charity.charityName}`);
             // Optionally, you can also send an email to notify the charity about the fund release
             if (!charity.registrationStatus === "REGISTERED") {
                 yield (0, email_1.sendEmail)({
@@ -698,7 +728,11 @@ const automaticMoveToHeldFunds = () => __awaiter(void 0, void 0, void 0, functio
 });
 exports.automaticMoveToHeldFunds = automaticMoveToHeldFunds;
 // Run the automatic check every day
-setInterval(exports.automaticMoveToHeldFunds, 1000 * 3600 * 24); // Runs daily
+// Daily held-funds job; idle while payments are switched off.
+setInterval(() => {
+    if (payments_js_1.PAYMENTS_ENABLED)
+        (0, exports.automaticMoveToHeldFunds)();
+}, 1000 * 3600 * 24);
 // Admin approves funds release for a specific charity
 const approveFundsRelease = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
@@ -733,7 +767,7 @@ const approveFundsRelease = (req, res) => __awaiter(void 0, void 0, void 0, func
     try {
         yield stripe.transfers.create({
             amount: Math.round(charity.totalHeldFunds * 100),
-            currency: "gbp",
+            currency: "usd",
             destination: charity.stripeAccountId,
             description: `Payout for charity ${charity.name}`,
         });
@@ -803,7 +837,7 @@ const releaseFunds = (charity) => __awaiter(void 0, void 0, void 0, function* ()
         }
         yield stripe.transfers.create({
             amount: Math.round(charity.totalHeldFunds * 100),
-            currency: "gbp",
+            currency: "usd",
             destination: charity.stripeAccountId,
             description: `Payout for charity ${charity.charityName}`,
         });
@@ -839,41 +873,49 @@ const onBoarding = (req, res) => __awaiter(void 0, void 0, void 0, function* () 
     if ((allowedCharityId === null || allowedCharityId === void 0 ? void 0 : allowedCharityId.toString()) !== (charityId === null || charityId === void 0 ? void 0 : charityId.toString())) {
         return res.status(403).json({ error: "Not authorized for this charity." });
     }
-    const redirectUri = process.env.FRONTEND_BASE_URL || "http://localhost:3000";
+    const base = process.env.FRONTEND_BASE_URL || "http://localhost:3000";
+    const dashboardUrl = `${base}/charity/account/${charityId}?tab=payouts`;
     try {
-        // Find the charity in the database
         const charity = yield Charity_model_1.default.findById(charityId);
         if (!charity)
             return res.status(404).json({ error: "Charity not found" });
-        // If the charity already has a Stripe account, return the link
-        if (charity.stripeAccountId) {
-            return res.json({
-                message: "Charity already has a Stripe account.",
-                stripeAccountId: charity.stripeAccountId,
-            });
+        let accountId = charity.stripeAccountId;
+        let created = false;
+        if (accountId) {
+            // Already has an account: hand back a fresh link until Stripe has the details.
+            const existing = yield stripe.accounts.retrieve(accountId);
+            if (existing.details_submitted) {
+                return res.json({
+                    message: "Charity already has a Stripe account.",
+                    stripeAccountId: accountId,
+                    detailsSubmitted: true,
+                    payoutsEnabled: Boolean(existing.payouts_enabled),
+                });
+            }
         }
-        // Create a new Stripe account for the charity
-        const account = yield stripe.accounts.create({
-            type: "express",
-            country: "GB", // You can change the country based on your requirement
-            email: charity.email,
-            capabilities: { transfers: { requested: true } },
-        });
-        // Save the Stripe account ID in the charity document
-        charity.stripeAccountId = account.id;
-        yield charity.save();
-        // Generate an onboarding link
+        else {
+            // Country is fixed for the life of a Stripe account. USA-only launch: US unless overridden.
+            const account = yield stripe.accounts.create({
+                type: "express",
+                country: payments_js_1.STRIPE_CONNECT_COUNTRY,
+                email: charity.email,
+                capabilities: { transfers: { requested: true } },
+                business_profile: /^https?:\/\//i.test(charity.websiteLink || "") ? { url: charity.websiteLink } : undefined,
+            });
+            accountId = account.id;
+            charity.stripeAccountId = accountId;
+            yield charity.save();
+            created = true;
+        }
         const accountLink = yield stripe.accountLinks.create({
-            account: account.id,
-            refresh_url: redirectUri,
-            return_url: redirectUri,
+            account: accountId,
+            refresh_url: `${dashboardUrl}&stripe=refresh`,
+            return_url: `${dashboardUrl}&stripe=return`,
             type: "account_onboarding",
         });
-        // Send email with the Onboarding URL
-        const onboardingUrl = accountLink.url;
-        yield (0, exports.sendStripeMissingInfoEmail)(charity, onboardingUrl);
-        // Return the onboarding URL to the frontend
-        res.json({ onboardingUrl: accountLink.url });
+        if (created)
+            yield (0, exports.sendStripeMissingInfoEmail)(charity, accountLink.url);
+        res.json({ onboardingUrl: accountLink.url, stripeAccountId: accountId });
     }
     catch (error) {
         console.error("Error onboarding charity:", error);

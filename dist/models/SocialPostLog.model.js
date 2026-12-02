@@ -23,7 +23,7 @@ const socialPostLogSchema = new mongoose_1.default.Schema({
     ownerId: { type: mongoose_1.default.Schema.Types.ObjectId, index: true },
     platform: {
         type: String,
-        enum: ["facebook", "instagram", "tiktok", "twitter"],
+        enum: ["facebook", "instagram", "tiktok", "twitter", "youtube", "linkedin"],
         required: true,
     },
     status: {
@@ -31,6 +31,8 @@ const socialPostLogSchema = new mongoose_1.default.Schema({
         enum: ["pending", "success", "failed", "skipped"],
         default: "pending",
     },
+    // brand = Angelpage's own pages; creator = the seller/charity's connected accounts
+    target: { type: String, enum: ["brand", "creator"], default: "brand", index: true },
     trigger: {
         type: String,
         enum: ["auto", "manual", "admin", "scheduled"],

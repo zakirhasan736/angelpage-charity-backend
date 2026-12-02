@@ -879,5 +879,93 @@
     15
    ]
   ]
+ },
+ {
+  "slug": "demo-community-mural",
+  "title": "Paint a community mural in Baltimore",
+  "topic": "Arts & culture",
+  "eventType": "general",
+  "featured": false,
+  "start": 9,
+  "end": 9.3,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Help local artists paint a 40-metre mural designed with neighbours. All ages, no experience needed.",
+  "body": "Artists sketch the outlines; volunteers fill in colour. Paint, brushes and aprons are provided.\n\nThe mural celebrates the neighbourhood’s food bank volunteers.",
+  "coverImage": "/demo/events/demo-community-mural.webp"
+ },
+ {
+  "slug": "demo-youth-theatre",
+  "title": "Stage lights for a youth theatre",
+  "topic": "Arts & culture",
+  "eventType": "donation",
+  "featured": false,
+  "start": -5,
+  "end": 30,
+  "goal": 8000,
+  "raised": 3420,
+  "excerpt": "A free after-school theatre needs new stage lights and costumes for its spring show.",
+  "body": "Over 80 young people rehearse here every week, for free.\n\nEvery donation is matched by a local arts fund up to $5,000.",
+  "coverImage": "/demo/events/demo-youth-theatre.webp",
+  "funds": [
+   [
+    "Stage lighting",
+    55
+   ],
+   [
+    "Costumes",
+    30
+   ],
+   [
+    "Rehearsal space",
+    15
+   ]
+  ]
+ },
+ {
+  "slug": "demo-vote-community-concert",
+  "title": "Vote: who plays our free summer concert?",
+  "topic": "Arts & culture",
+  "eventType": "general",
+  "featured": false,
+  "start": -1,
+  "end": 15,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Three local groups want to headline our free community concert. You decide.",
+  "body": "The concert is free and raises money for music lessons through a bucket collection.",
+  "coverImage": "/demo/events/demo-vote-community-concert.webp",
+  "poll": [
+   "Who should headline the summer concert?",
+   [
+    [
+     "Youth orchestra",
+     198
+    ],
+    [
+     "Gospel choir",
+     176
+    ],
+    [
+     "Steel band",
+     151
+    ]
+   ]
+  ]
+ },
+ {
+  "slug": "demo-live-pottery",
+  "title": "Live: throw a bowl with a charity potter",
+  "topic": "Arts & culture",
+  "eventType": "live_session",
+  "featured": false,
+  "start": 6,
+  "end": 6.06,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Watch a potter make a bowl from start to finish, live. Finished bowls are sold to fund a pottery studio for veterans.",
+  "body": "Ask questions in the chat: clay, glazes and getting started at home.\n\nThe recording stays up afterwards.",
+  "coverImage": "/demo/events/demo-live-pottery.webp",
+  "live": "https://www.youtube.com/@angelpage"
  }
 ]

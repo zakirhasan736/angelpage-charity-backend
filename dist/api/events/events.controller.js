@@ -69,17 +69,26 @@ const authorNameFor = (userId, role) => __awaiter(void 0, void 0, void 0, functi
 });
 const getPublishedEvents = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { featured, eventType, limit = 12 } = req.query;
+        const { featured, eventType, limit = 12, page = 1 } = req.query;
         const query = { status: "published" };
         if (featured === "true")
             query.featuredOnHomepage = true;
         if (eventType)
             query.eventType = eventType;
+        const pageNumber = Math.max(1, Number(page) || 1);
+        const pageLimit = Math.min(500, Math.max(1, Number(limit) || 12));
+        const total = yield CommunityEvent_model_1.default.countDocuments(query);
         const events = yield CommunityEvent_model_1.default.find(query)
-            .sort({ featuredOnHomepage: -1, startAt: -1, createdAt: -1 })
-            .limit(Number(limit))
+            .sort({ isDemo: 1, featuredOnHomepage: -1, startAt: -1, createdAt: -1 })
+            .skip((pageNumber - 1) * pageLimit)
+            .limit(pageLimit)
             .select("-pollOptions.votes");
-        res.status(200).json({ events });
+        res.status(200).json({
+            events,
+            total,
+            page: pageNumber,
+            pages: Math.max(1, Math.ceil(total / pageLimit) || 1),
+        });
     }
     catch (error) {
         res.status(500).json({ message: "Failed to fetch events." });

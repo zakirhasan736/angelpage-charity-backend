@@ -11,6 +11,7 @@
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getIO = void 0;
 // dotenv.config();
@@ -68,6 +69,7 @@ const http_1 = __importDefault(require("http"));
 const cors_1 = __importDefault(require("cors"));
 const body_parser_1 = __importDefault(require("body-parser"));
 const database_1 = __importDefault(require("./config/database"));
+const demoContent_1 = require("./utils/demoContent");
 const routes_1 = __importDefault(require("./routes"));
 const error_middleware_1 = __importDefault(require("./middlewares/error.middleware"));
 const products_routes_js_1 = __importDefault(require("./api/products/products.routes.js"));
@@ -83,6 +85,10 @@ const webhooks_controller_js_1 = require("./api/webhooks/webhooks.controller.js"
 (0, emailConfig_js_1.validateEmailConfig)();
 const app = (0, express_1.default)();
 const server = http_1.default.createServer(app);
+// Behind a hosting proxy / load balancer every request arrives from the proxy's
+// IP unless we trust X-Forwarded-For, which made all visitors share one rate
+// limit. TRUST_PROXY = number of proxy hops (default 1); set 0 to disable.
+app.set('trust proxy', Number.parseInt((_a = process.env.TRUST_PROXY) !== null && _a !== void 0 ? _a : '1', 10) || false);
 // ✅ CORS Configuration (Fixes Mac/iOS Issues)
 const corsOptions = {
     origin: process.env.FRONTEND_BASE_URL || 'http://localhost:3000',
@@ -99,10 +105,15 @@ app.post('/api/webhooks/shopify', express_1.default.raw({ type: 'application/jso
 app.use(body_parser_1.default.json());
 app.use(body_parser_1.default.urlencoded({ extended: true }));
 app.use('/api/auth', rateLimit_middleware_js_1.authRateLimiter);
+app.use('/api', rateLimit_middleware_js_1.readRateLimiter);
 app.use('/api', rateLimit_middleware_js_1.apiRateLimiter);
 app.use(['/api/order', '/api/cart', '/api/products/create', '/api/email'], rateLimit_middleware_js_1.writeRateLimiter);
-// ✅ Connect to MongoDB
-(0, database_1.default)();
+// ✅ Connect to MongoDB, then keep the sample events/reels in the database
+// (runs in the background; DEMO_CONTENT=off turns it off)
+(0, database_1.default)()
+    .then(() => (0, demoContent_1.ensureDemoContent)())
+    .then(result => console.log('Demo content:', JSON.stringify(result)))
+    .catch(err => console.error('Demo content sync failed:', err));
 // ✅ Setup Socket.IO (messaging, notifications, real-time events)
 (0, socket_1.initSocket)(server);
 // ✅ Health Check Route

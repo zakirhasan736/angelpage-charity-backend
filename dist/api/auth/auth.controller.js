@@ -56,7 +56,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.claimGuestOrders = exports.oauthLogin = exports.refreshAccessToken = exports.checkToken = exports.fetchCharityProfile = exports.fetchUserProfile = exports.deleteAccount = exports.resetPassword = exports.requestPasswordReset = exports.loginUser = exports.resendVerificationEmail = exports.verifyEmail = exports.registerUser = void 0;
+exports.claimGuestOrders = exports.mobileSocialLogin = exports.oauthLogin = exports.refreshAccessToken = exports.checkToken = exports.fetchCharityProfile = exports.fetchUserProfile = exports.deleteAccount = exports.resetPassword = exports.requestPasswordReset = exports.loginUser = exports.resendVerificationEmail = exports.verifyEmail = exports.registerUser = exports.issueSession = exports.modelForRole = void 0;
 // import { Request, Response } from "express";
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
@@ -72,8 +72,25 @@ const adminRoles_js_1 = require("../../constants/adminRoles.js");
 const marketingJourneys_service_js_1 = require("../../services/marketingJourneys.service.js");
 const guestOrderLink_service_js_1 = require("../../services/guestOrderLink.service.js");
 const jwtSecret_js_1 = require("../../config/jwtSecret.js");
+const idTokenVerify_service_js_1 = require("../../services/idTokenVerify.service.js");
+const crypto_1 = __importDefault(require("crypto"));
+const accountSecurity_js_1 = require("../../models/plugins/accountSecurity.js");
+const mfa_service_js_1 = require("../../services/mfa.service.js");
 const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY || "30m";
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY || "7d";
+/** Account model for a token role. */
+const modelForRole = (role) => {
+    if (role === "USER")
+        return User_model_1.default;
+    if (role === "CHARITY")
+        return Charity_model_1.default;
+    if (role === "CHARITY_STAFF")
+        return CharityStaff_model_1.default;
+    if ((0, adminRoles_js_1.isAdminRole)(role))
+        return Admin_model_1.default;
+    return null;
+};
+exports.modelForRole = modelForRole;
 const generateAccessToken = (userId, role, extra = {}) => jsonwebtoken_1.default.sign(Object.assign({ userId, role, type: "access" }, extra), jwtSecret_js_1.JWT_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRY,
 });
@@ -82,6 +99,40 @@ const generateRefreshToken = (userId, role, extra = {}) => jsonwebtoken_1.defaul
 });
 // Backwards-compatible alias
 const generateToken = generateAccessToken;
+/**
+ * Tokens + safe user for a successful sign-in. `mfa: true` marks a session
+ * that passed two-step (required for admins when ADMIN_MFA_REQUIRED=true).
+ * `tv` ties refresh tokens to the account's tokenVersion.
+ */
+const issueSession = (user, charityId, { mfa = false } = {}) => {
+    const tokenExtra = Object.assign(Object.assign(Object.assign({}, buildAuthExtras(user, charityId)), { tv: user.tokenVersion || 0 }), (mfa ? { mfa: true } : {}));
+    const token = generateAccessToken(user._id.toString(), user.role, tokenExtra);
+    const refreshToken = generateRefreshToken(user._id.toString(), user.role, tokenExtra);
+    return {
+        user: Object.assign(Object.assign({}, (0, accountSecurity_js_1.publicAccount)(user)), { charityId, staffRole: user.staffRole, permissions: tokenExtra.permissions || [] }),
+        token,
+        refreshToken,
+    };
+};
+exports.issueSession = issueSession;
+/** Password step passed: either a session, or a two-step challenge. */
+const finishPasswordStep = (res, user, charityId, message) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    if ((_a = user.mfa) === null || _a === void 0 ? void 0 : _a.enabled) {
+        if (user.mfa.method === "email") {
+            const withSecrets = yield user.constructor.findById(user._id).select(mfa_service_js_1.MFA_SELECT);
+            yield (0, mfa_service_js_1.sendEmailCode)(withSecrets, "login");
+        }
+        return res.status(200).json({
+            mfaRequired: true,
+            mfaToken: (0, mfa_service_js_1.issueChallenge)(user, { charityId }),
+            method: user.mfa.method,
+            emailHint: (0, mfa_service_js_1.maskEmail)(user.email),
+            message: user.mfa.method === "email" ? "We emailed you a 6-digit code." : "Enter the 6-digit code from your authenticator app.",
+        });
+    }
+    return res.status(200).json(Object.assign({ message }, (0, exports.issueSession)(user, charityId)));
+});
 const buildAuthExtras = (user, charityId) => {
     const extra = {};
     if (charityId)
@@ -98,9 +149,7 @@ const buildAuthExtras = (user, charityId) => {
 const comparePassword = (password, hashedPassword) => __awaiter(void 0, void 0, void 0, function* () {
     return bcryptjs_1.default.compare(password, hashedPassword);
 });
-const generateVerificationCode = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString(); // Generates a random 6-digit number
-};
+const generateVerificationCode = () => String(crypto_1.default.randomInt(100000, 1000000));
 // Register User
 const registerUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -183,7 +232,7 @@ const registerUser = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         const token = jsonwebtoken_1.default.sign({ userId: newUser._id, role: newUser.role }, jwtSecret_js_1.JWT_SECRET, { expiresIn: "15m" });
         res.status(201).json({
             message: "Registration successful. Please verify your email.",
-            user: newUser,
+            user: (0, accountSecurity_js_1.publicAccount)(newUser),
             token,
         });
     }
@@ -198,43 +247,44 @@ exports.registerUser = registerUser;
 // Verify Email (Handle Expired Codes by Allowing Resend)
 const verifyEmail = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { email, verificationCode, role } = req.body;
-        console.log(`Verification attempt for email: ${email} with code: ${verificationCode}`);
-        // Find user by email, explicitly selecting verification fields
-        const user = (yield User_model_1.default.findOne({ email }).select('+verificationCode +verificationExpiry')) ||
-            (yield Charity_model_1.default.findOne({ email }).select('+verificationCode +verificationExpiry')) ||
-            (yield Admin_model_1.default.findOne({ email }).select('+verificationCode +verificationExpiry'));
+        const { email, verificationCode } = req.body;
+        const sel = "+verificationCode +verificationExpiry +verificationAttempts";
+        const user = (yield User_model_1.default.findOne({ email }).select(sel)) ||
+            (yield Charity_model_1.default.findOne({ email }).select(sel)) ||
+            (yield Admin_model_1.default.findOne({ email }).select(sel));
         if (!user) {
-            console.log(`User with email: ${email} not found.`);
-            return res.status(404).json({ message: "User not found." });
-        }
-        // Log retrieved verification fields
-        console.log(`Stored code: ${user.verificationCode}, Entered code: ${verificationCode}`);
-        console.log(`Stored expiry: ${user.verificationExpiry}, Current time: ${new Date()}`);
-        // Check if the verification code matches and has not expired
-        if (!user.verificationCode || user.verificationCode !== verificationCode) {
-            console.log("Verification code mismatch or undefined.");
             return res.status(400).json({ message: "Invalid verification code." });
         }
+        if (user.verified && !user.verificationCode) {
+            return res.status(200).json({ message: "Email already verified." });
+        }
+        if ((user.verificationAttempts || 0) >= 5) {
+            return res.status(429).json({ message: "Too many wrong codes. Request a new code." });
+        }
         if (!user.verificationExpiry || user.verificationExpiry < new Date()) {
-            console.log("Verification code has expired.");
             return res.status(400).json({ message: "Verification code has expired. Please request a new code." });
         }
-        // Update user's verified status
+        const a = Buffer.from(String(user.verificationCode || ""));
+        const b = Buffer.from(String(verificationCode || ""));
+        if (!a.length || a.length !== b.length || !crypto_1.default.timingSafeEqual(a, b)) {
+            user.verificationAttempts = (user.verificationAttempts || 0) + 1;
+            yield user.save();
+            return res.status(400).json({ message: "Invalid verification code." });
+        }
         user.verified = true;
         user.verificationCode = undefined;
         user.verificationExpiry = undefined;
+        user.verificationAttempts = 0;
         yield user.save();
-        // Send verification completion email
-        yield (0, email_1.sendEmail)({
+        (0, email_1.sendEmail)({
             to: user.email,
             subject: "Email Verification Completed",
-            text: `Hello ${user.firstName}, your email verification is complete.`,
-        });
+            text: `Hello ${user.firstName || ""}, your email verification is complete.`,
+        }).catch((e) => console.error("verification-complete email:", e.message));
         res.status(200).json({ message: "Email verified successfully." });
     }
     catch (error) {
-        console.error("Error verifying email:", error);
+        console.error("Error verifying email:", error.message);
         res.status(400).json({ message: "Error verifying email." });
     }
 });
@@ -243,30 +293,22 @@ exports.verifyEmail = verifyEmail;
 const resendVerificationEmail = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { email } = req.body;
-        console.log(`Resending verification email for: ${email}`);
-        // Find user by email
         const user = (yield User_model_1.default.findOne({ email })) ||
             (yield Charity_model_1.default.findOne({ email })) ||
             (yield Admin_model_1.default.findOne({ email }));
-        if (!user) {
-            return res.status(404).json({ message: "User not found." });
+        // Same answer whether or not the email exists
+        if (user && !user.verified) {
+            const verificationCode = generateVerificationCode();
+            user.verificationCode = verificationCode;
+            user.verificationExpiry = new Date(Date.now() + 15 * 60 * 1000);
+            user.verificationAttempts = 0;
+            yield user.save();
+            yield (0, email_1.sendVerificationEmail)({ email: user.email, firstName: user.firstName, verificationCode });
         }
-        // Generate a new verification code
-        const verificationCode = generateVerificationCode();
-        user.verificationCode = verificationCode;
-        user.verificationExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15-minute expiry
-        yield user.save();
-        // Send the new verification code
-        yield (0, email_1.sendVerificationEmail)({
-            email: user.email,
-            firstName: user.firstName,
-            verificationCode,
-        });
-        console.log(`Verification code resent to: ${email}`);
-        res.status(200).json({ message: "Verification code resent successfully." });
+        res.status(200).json({ message: "If that account needs verifying, a new code is on its way." });
     }
     catch (error) {
-        console.error("Error resending verification email:", error);
+        console.error("Error resending verification email:", error.message);
         res.status(500).json({ message: "Failed to resend verification code." });
     }
 });
@@ -324,8 +366,8 @@ const loginUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
                 }
             }
         }
-        // Compare the password using bcrypt
-        const isMatch = yield comparePassword(password, user.password);
+        // Compare the password using bcrypt (social-only accounts may have none)
+        const isMatch = Boolean(password && user.password) && (yield comparePassword(String(password), user.password));
         if (!isMatch) {
             return res.status(400).json({ message: "Invalid email or password" });
         }
@@ -342,33 +384,11 @@ const loginUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
                 console.error("Guest order link on login failed:", linkErr);
             }
         }
-        // Generate tokens
-        const tokenExtra = buildAuthExtras(user, charityId);
-        const token = generateAccessToken(user._id.toString(), user.role, tokenExtra);
-        const refreshToken = generateRefreshToken(user._id.toString(), user.role, tokenExtra);
-        // Send welcome back email
-        const now = new Date();
-        if (!user.lastWelcomeBackEmailSent ||
-            now.getTime() - user.lastWelcomeBackEmailSent.getTime() >
-                24 * 60 * 60 * 1000) {
-            // await sendWelcomeBackEmail({
-            // 	email: user.email,
-            // 	firstName: user.firstName,
-            // });
-            // // Update the timestamp for the last email sent
-            // user.lastWelcomeBackEmailSent = now;
-            yield user.save();
-        }
-        res.status(200).json({
-            message: "Login successful",
-            user: Object.assign(Object.assign({}, user.toObject()), { charityId, staffRole: user.staffRole, permissions: tokenExtra.permissions || [] }),
-            token,
-            refreshToken,
-        });
+        return finishPasswordStep(res, user, charityId, "Login successful");
     }
     catch (error) {
-        console.error("Error during login:", error);
-        res.status(500).json({ message: "Login failed", error: error.message });
+        console.error("Error during login:", error.message);
+        res.status(500).json({ message: "Login failed" });
     }
 });
 exports.loginUser = loginUser;
@@ -383,7 +403,10 @@ const requestPasswordReset = (req, res) => __awaiter(void 0, void 0, void 0, fun
                 user = yield User_model_1.default.findOne({ email });
                 break;
             case "CHARITY":
-                user = yield Charity_model_1.default.findOne({ email });
+                // Charity owners and their staff share the Charity login.
+                user =
+                    (yield Charity_model_1.default.findOne({ email })) ||
+                        (yield CharityStaff_model_1.default.findOne({ email, active: { $ne: false } }));
                 break;
             case "ADMIN":
                 user = yield Admin_model_1.default.findOne({ email });
@@ -391,73 +414,73 @@ const requestPasswordReset = (req, res) => __awaiter(void 0, void 0, void 0, fun
             default:
                 return res.status(400).json({ message: "Invalid role specified" });
         }
-        if (!user) {
-            return res.status(404).json({
-                message: "No account found for this email and role. Select the correct account type (User, Charity, or Admin).",
-            });
-        }
-        if (role === "ADMIN" && user.role !== role) {
-            // Sub-admin roles (OPS_ADMIN, etc.) — allow reset via Admin selector
-            const { isAdminRole } = yield Promise.resolve().then(() => __importStar(require("../../constants/adminRoles.js")));
-            if (!isAdminRole(user.role)) {
-                return res.status(404).json({ message: "User not found" });
-            }
-        }
-        else if (user.role !== role) {
-            return res.status(404).json({
-                message: `No ${role} account found for this email. Try a different account type.`,
-            });
-        }
-        // Create a reset token with a short expiration (e.g., 15 minutes)
-        const resetToken = jsonwebtoken_1.default.sign({ userId: user._id, role: user.role }, jwtSecret_js_1.JWT_SECRET, { expiresIn: "10m" });
+        const GENERIC = { message: "If an account exists for that email and account type, we've sent a reset link." };
+        const roleOk = user &&
+            (user.role === role || (role === "ADMIN" && (0, adminRoles_js_1.isAdminRole)(user.role)) || (role === "CHARITY" && user.role === "CHARITY_STAFF"));
+        // Same answer either way, so the form can't be used to find out who has an account
+        if (!roleOk)
+            return res.json(GENERIC);
+        // Short-lived reset token, signed with the current password hash so it
+        // stops working as soon as the password changes (single use).
+        const resetToken = jsonwebtoken_1.default.sign({ userId: user._id, role: user.role }, resetSecretFor(user), { expiresIn: "10m" });
         yield (0, email_1.sendPasswordResetEmail)({
             email: user.email,
             resetToken,
             firstName: user.firstName,
         });
-        res.json({ message: "Password reset email sent" });
+        res.json({ message: "If an account exists for that email and account type, we've sent a reset link." });
     }
     catch (error) {
         console.error("Error sending password reset email:", ((_a = error.response) === null || _a === void 0 ? void 0 : _a.body) || error.message || error);
         const hint = ((_b = error.message) === null || _b === void 0 ? void 0 : _b.includes("Failed to send"))
-            ? " Email could not be sent — check SENDGRID_FROM is verified on angelpage.co.uk."
+            ? " Email could not be sent — check SENDGRID_FROM is a verified sender."
             : "";
         res.status(500).json({ message: `Failed to send password reset email.${hint}` });
     }
 });
 exports.requestPasswordReset = requestPasswordReset;
+/** Per-user secret for reset links: invalid once the password hash changes. */
+const resetSecretFor = user => `${jwtSecret_js_1.JWT_SECRET}:${String(user.password || "").slice(-16)}`;
 // Reset Password
 const resetPassword = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { token, newPassword } = req.body;
-        const decoded = jsonwebtoken_1.default.verify(token, jwtSecret_js_1.JWT_SECRET);
-        const { userId, role } = decoded;
-        let user;
-        switch (role) {
-            case "USER":
-                user = yield User_model_1.default.findById(userId);
-                break;
-            case "CHARITY":
-                user = yield Charity_model_1.default.findById(userId);
-                break;
-            case "ADMIN":
-                user = yield Admin_model_1.default.findById(userId);
-                break;
-            default:
-                return res.status(400).json({ message: "Invalid role specified." });
+        const unverified = jsonwebtoken_1.default.decode(token);
+        if (!unverified || typeof unverified !== "object") {
+            return res.status(400).json({ message: "Invalid or expired reset token." });
         }
+        const { userId, role } = unverified;
+        if (!newPassword || String(newPassword).length < 8) {
+            return res.status(400).json({ message: "Password must be at least 8 characters." });
+        }
+        // The token carries the account's own role: sub-admins (OPS_ADMIN etc.)
+        // live in the Admin collection and charity staff in CharityStaff.
+        let user;
+        if (role === "USER")
+            user = yield User_model_1.default.findById(userId);
+        else if (role === "CHARITY")
+            user = yield Charity_model_1.default.findById(userId);
+        else if (role === "CHARITY_STAFF")
+            user = yield CharityStaff_model_1.default.findById(userId);
+        else if ((0, adminRoles_js_1.isAdminRole)(role))
+            user = yield Admin_model_1.default.findById(userId);
+        else
+            return res.status(400).json({ message: "Invalid role specified." });
         if (!user) {
             return res.status(404).json({ message: "User not found." });
         }
-        // Directly update the password, Mongoose middleware will handle hashing
+        // Throws if expired, tampered with, or already used (password changed).
+        jsonwebtoken_1.default.verify(token, resetSecretFor(user));
+        // Directly update the password, Mongoose middleware will handle hashing.
+        // Bumping tokenVersion signs out every other session.
         user.password = newPassword;
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
         yield user.save();
         // Send password reset completion email
         yield (0, email_1.sendPasswordResetCompletionEmail)({
             email: user.email,
             firstName: user.firstName,
         });
-        console.log("Password updated successfully for user:", userId);
         res.status(200).json({ message: "Password reset successful." });
     }
     catch (error) {
@@ -466,45 +489,52 @@ const resetPassword = (req, res) => __awaiter(void 0, void 0, void 0, function* 
     }
 });
 exports.resetPassword = resetPassword;
+/** DELETE /auth/delete-account — closes the signed-in user's own account only. */
 const deleteAccount = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { userId, role } = req.body;
-    console.log('Received userId:', userId, 'Received role:', role);
-    if (!userId) {
-        return res.status(400).json({ message: "User ID is required" });
-    }
     try {
-        let userModel;
-        switch (role) {
-            case "USER":
-                userModel = User_model_1.default;
-                break;
-            case "CHARITY":
-                userModel = Charity_model_1.default;
-                break;
-            case "ADMIN":
-                userModel = Admin_model_1.default;
-                break;
-            default:
-                return res.status(400).json({ message: "Invalid role specified" });
+        const { userId, role } = req.user;
+        if (role === "CHARITY_STAFF") {
+            return res.status(403).json({ message: "Staff accounts are removed by the charity owner." });
         }
-        const user = yield userModel.findByIdAndDelete(userId);
-        if (!user) {
+        if (role === "SUPER_ADMIN") {
+            const others = yield Admin_model_1.default.countDocuments({ role: "SUPER_ADMIN", _id: { $ne: userId } });
+            if (!others)
+                return res.status(400).json({ message: "Add another super admin before closing this account." });
+        }
+        const Model = (0, exports.modelForRole)(role);
+        if (!Model)
+            return res.status(400).json({ message: "Invalid role specified" });
+        const user = yield Model.findByIdAndDelete(userId);
+        if (!user)
             return res.status(404).json({ message: "User not found" });
-        }
         res.json({ message: "Account deleted successfully" });
     }
     catch (error) {
-        console.error("Error deleting account:", error);
-        res
-            .status(500)
-            .json({ message: "Failed to delete account", error: error.message });
+        console.error("Error deleting account:", error.message);
+        res.status(500).json({ message: "Failed to delete account" });
     }
 });
 exports.deleteAccount = deleteAccount;
+/** Profile endpoints: only your own profile (admins can look anyone up). */
+const canReadProfile = (req, email) => {
+    if (!req.user)
+        return false;
+    if ((0, adminRoles_js_1.isAdminRole)(req.user.role))
+        return true;
+    return Boolean(req.user.email && String(req.user.email).toLowerCase() === String(email).toLowerCase());
+};
 // Fetch User Profile Data
 const fetchUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     try {
         const { email } = req.params;
+        if (req.user && !req.user.email) {
+            const me = yield ((_a = (0, exports.modelForRole)(req.user.role)) === null || _a === void 0 ? void 0 : _a.findById(req.user.userId).select("email"));
+            req.user.email = me === null || me === void 0 ? void 0 : me.email;
+        }
+        if (!canReadProfile(req, email)) {
+            return res.status(403).json({ message: "You can only view your own profile." });
+        }
         // Find user by email
         const user = (yield User_model_1.default.findOne({ email })) ||
             (yield Charity_model_1.default.findOne({ email })) ||
@@ -543,7 +573,7 @@ const fetchUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, functio
             yield user.save();
         }
         // Return user profile data without sensitive information like password or verification codes
-        const _a = user.toObject(), { password, verificationCode, verificationExpiry } = _a, profileData = __rest(_a, ["password", "verificationCode", "verificationExpiry"]);
+        const profileData = (0, accountSecurity_js_1.publicAccount)(user);
         res.status(200).json({
             user: profileData,
             profileCompletionPercentage,
@@ -556,8 +586,16 @@ const fetchUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, functio
 });
 exports.fetchUserProfile = fetchUserProfile;
 const fetchCharityProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     try {
         const { email } = req.params;
+        if (req.user && !req.user.email) {
+            const me = yield ((_a = (0, exports.modelForRole)(req.user.role)) === null || _a === void 0 ? void 0 : _a.findById(req.user.userId).select("email"));
+            req.user.email = me === null || me === void 0 ? void 0 : me.email;
+        }
+        if (!canReadProfile(req, email)) {
+            return res.status(403).json({ message: "You can only view your own profile." });
+        }
         // Find user by email
         const user = (yield User_model_1.default.findOne({ email })) ||
             (yield Charity_model_1.default.findOne({ email })) ||
@@ -598,7 +636,7 @@ const fetchCharityProfile = (req, res) => __awaiter(void 0, void 0, void 0, func
             yield user.save();
         }
         // Return user profile data without sensitive information like password or verification codes
-        const _a = user.toObject(), { password, verificationCode, verificationExpiry } = _a, profileData = __rest(_a, ["password", "verificationCode", "verificationExpiry"]);
+        const profileData = (0, accountSecurity_js_1.publicAccount)(user);
         res.status(200).json({
             user: profileData,
             profileCompletionPercentage,
@@ -648,7 +686,13 @@ const refreshAccessToken = (req, res) => __awaiter(void 0, void 0, void 0, funct
         if (decoded.type !== "refresh") {
             return res.status(401).json({ message: "Invalid refresh token." });
         }
-        const tokenExtra = Object.assign(Object.assign({}, (decoded.charityId ? { charityId: decoded.charityId } : {})), (decoded.permissions ? { permissions: decoded.permissions } : {}));
+        // Refuse refresh tokens from before a password reset, and for deleted accounts
+        const Model = (0, exports.modelForRole)(decoded.role);
+        const account = Model ? yield Model.findById(decoded.userId).select("tokenVersion") : null;
+        if (!account || (account.tokenVersion || 0) !== (decoded.tv || 0)) {
+            return res.status(401).json({ message: "Session ended. Please sign in again." });
+        }
+        const tokenExtra = Object.assign(Object.assign(Object.assign(Object.assign({}, (decoded.charityId ? { charityId: decoded.charityId } : {})), (decoded.permissions ? { permissions: decoded.permissions } : {})), { tv: decoded.tv || 0 }), (decoded.mfa ? { mfa: true } : {}));
         const token = generateAccessToken(decoded.userId, decoded.role, tokenExtra);
         // Keep the same refresh token until it expires to avoid session races
         // that can invalidate the client copy and force an automatic logout.
@@ -665,7 +709,57 @@ const refreshAccessToken = (req, res) => __awaiter(void 0, void 0, void 0, funct
     }
 });
 exports.refreshAccessToken = refreshAccessToken;
+/**
+ * Server-to-server bridge used by the website's NextAuth callback after it
+ * has verified Google/Facebook. The email in the body is trusted, so the
+ * caller must present OAUTH_BRIDGE_SECRET. Without it this would let anyone
+ * sign in as any email address.
+ */
 const oauthLogin = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const secret = process.env.OAUTH_BRIDGE_SECRET;
+    const internalCall = req.oauthVerified === true;
+    if (!internalCall) {
+        if (!secret) {
+            if (process.env.NODE_ENV === "production") {
+                return res.status(503).json({ message: "Social sign-in is not configured (OAUTH_BRIDGE_SECRET)." });
+            }
+        }
+        else if (req.get("x-angelpage-oauth-secret") !== secret) {
+            return res.status(401).json({ message: "Unauthorized." });
+        }
+    }
+    return oauthLoginCore(req, res);
+});
+exports.oauthLogin = oauthLogin;
+/**
+ * Native app sign-in: POST /auth/mobile/social { provider: "apple"|"google", idToken, intendedRole, name? }
+ * The identity token is verified against Apple/Google keys before signing in.
+ */
+const mobileSocialLogin = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { provider, idToken, intendedRole = "USER", name } = req.body || {};
+    if (!["apple", "google"].includes(provider) || typeof idToken !== "string") {
+        return res.status(400).json({ message: "provider (apple|google) and idToken are required." });
+    }
+    try {
+        const identity = yield (0, idTokenVerify_service_js_1.verifyIdToken)(provider, idToken);
+        req.body = {
+            email: identity.email,
+            // Apple only sends the name on first sign-in, from the app
+            name: identity.name || name || "",
+            image: identity.picture || "",
+            provider,
+            providerId: identity.providerId,
+            intendedRole: intendedRole === "CHARITY" ? "CHARITY" : "USER",
+        };
+        req.oauthVerified = true;
+        return oauthLoginCore(req, res);
+    }
+    catch (e) {
+        return res.status(401).json({ message: (e === null || e === void 0 ? void 0 : e.message) || "Could not verify sign-in." });
+    }
+});
+exports.mobileSocialLogin = mobileSocialLogin;
+const oauthLoginCore = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
         const { email, name, image, provider, providerId, intendedRole = "USER" } = req.body;
@@ -706,7 +800,7 @@ const oauthLogin = (req, res) => __awaiter(void 0, void 0, void 0, function* () 
                 const nameParts = (name || "Angelpage User").trim().split(" ");
                 const firstName = nameParts[0] || "User";
                 const lastName = nameParts.slice(1).join(" ") || "Member";
-                const randomPassword = `${provider}-${providerId || "oauth"}-${Date.now()}`;
+                const randomPassword = crypto_1.default.randomBytes(32).toString("base64url");
                 user = new User_model_1.default({
                     email,
                     firstName,
@@ -729,22 +823,13 @@ const oauthLogin = (req, res) => __awaiter(void 0, void 0, void 0, function* () 
                 console.error("Guest order link on OAuth failed:", linkErr);
             }
         }
-        const tokenExtra = buildAuthExtras(user, charityId);
-        const token = generateAccessToken(user._id.toString(), user.role, tokenExtra);
-        const refreshToken = generateRefreshToken(user._id.toString(), user.role, tokenExtra);
-        return res.status(200).json({
-            message: "OAuth login successful",
-            user: Object.assign(Object.assign({}, user.toObject()), { charityId, staffRole: user.staffRole, permissions: tokenExtra.permissions || [] }),
-            token,
-            refreshToken,
-        });
+        return finishPasswordStep(res, user, charityId, "OAuth login successful");
     }
     catch (error) {
-        console.error("OAuth login error:", error);
+        console.error("OAuth login error:", error.message);
         return res.status(500).json({ message: "OAuth login failed." });
     }
 });
-exports.oauthLogin = oauthLogin;
 const claimGuestOrders = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     try {

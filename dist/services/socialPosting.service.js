@@ -58,7 +58,7 @@ function buildCaption({ title, price, productUrl }) {
     if (!hasPrice) {
         return `${title} on Angelpage. ${productUrl}`;
     }
-    return `${title} — £${price} on Angelpage. 90% goes to charity. ${productUrl}`;
+    return `${title} — $${price} on Angelpage. Up to 90% goes to charity. ${productUrl}`;
 }
 function metaGraphPost(path, body, token) {
     return __awaiter(this, void 0, void 0, function* () {
@@ -175,7 +175,7 @@ function postListingToTwitter(_a) {
         if (!token) {
             return { platform: "twitter", skipped: true, reason: "Twitter API not configured" };
         }
-        const text = `${title} — £${price} on Angelpage (90% to charity) ${productUrl}`.slice(0, 280);
+        const text = `${title} — $${price} on Angelpage (up to 90% to charity) ${productUrl}`.slice(0, 280);
         const res = yield fetch("https://api.twitter.com/2/tweets", {
             method: "POST",
             headers: {
@@ -197,7 +197,7 @@ function autoPostNewListing(product) {
     return __awaiter(this, void 0, void 0, function* () {
         var _a, _b, _c, _d, _e, _f;
         const prefs = Object.assign(Object.assign({}, (0, exports.defaultSocialPostingPrefs)()), (((_b = (_a = product.socialPosting) === null || _a === void 0 ? void 0 : _a.toObject) === null || _b === void 0 ? void 0 : _b.call(_a)) || product.socialPosting || {}));
-        const base = process.env.FRONTEND_BASE_URL || "https://www.angelpage.co.uk";
+        const base = process.env.FRONTEND_BASE_URL || "https://www.angelpage.shop";
         const productUrl = `${base}/product/${product._id}`;
         const payload = {
             title: product.name,

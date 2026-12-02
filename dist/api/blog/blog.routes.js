@@ -10,6 +10,7 @@ const blog_controller_1 = require("./blog.controller");
 const router = (0, express_1.Router)();
 const upload = (0, multer_1.default)({ dest: "uploads/" });
 router.get("/", blog_controller_1.getPublishedPosts);
+router.get("/sitemap", blog_controller_1.getBlogSitemap);
 router.get("/slug/:slug", blog_controller_1.getPostBySlug);
 router.get("/mine", (0, auth_middleware_1.authMiddleware)(["USER", "CHARITY", "CHARITY_STAFF", "ADMIN"]), blog_controller_1.getMyPosts);
 router.get("/admin/all", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), blog_controller_1.getAdminPosts);
