@@ -9,6 +9,8 @@ import {
 } from "./affiliateApiMapper.service.js";
 import { fetchEbayCuratedFeed } from "./ebayAffiliate.service.js";
 import { buildUniqueProductSlug } from "../utils/productSlug.js";
+import { cleanPublicUrl } from "../utils/safeOutboundUrl.js";
+import { mapToShopCategory } from "../utils/shopCategory.js";
 
 const MAX_IMPORT = 50;
 
@@ -37,7 +39,7 @@ export async function importAffiliateProducts({
 				price: item.price,
 				images: item.imageUrl ? [item.imageUrl] : [],
 				affiliateUrl: item.itemWebUrl,
-				category: "affiliate",
+				category: "", // placed by mapToShopCategory from the title
 				checkoutMode: "affiliate_redirect",
 				source: "ebay_affiliate",
 			}));
@@ -69,6 +71,10 @@ export async function importAffiliateProducts({
 	for (const item of slice) {
 		const price = parseFloat(item.price);
 		if (!item.name || !price || price < 1) continue;
+		const affiliateUrl = cleanPublicUrl(item.affiliateUrl);
+		if (!affiliateUrl) continue; // no safe partner link: skip rather than list a dead end
+		item.affiliateUrl = affiliateUrl;
+		const placed = mapToShopCategory(item.category, item.name, connection?.defaultCategory);
 
 		const query = {
 			seller: ownerId,
@@ -84,12 +90,15 @@ export async function importAffiliateProducts({
 			name: item.name,
 			price,
 			charityProfit: Math.round(price * CHARITY_SHARE_RATE * 100) / 100,
-			category: item.category || "affiliate",
+			// mapped into the shop taxonomy so it shows on category pages
+			category: placed?.category || "affiliate",
+			subcategory: placed?.subcategory || "",
 			additionalInfo: item.additionalInfo || "",
-			images: (item.images || []).slice(0, 10).map((url) => ({
-				url: String(url),
-				altText: item.name,
-			})),
+			images: (item.images || [])
+				.map(cleanPublicUrl)
+				.filter(Boolean)
+				.slice(0, 10)
+				.map((url) => ({ url, altText: item.name })),
 			quantity: 1,
 			stockRemaining: 1,
 			seller: ownerId,
@@ -150,7 +159,19 @@ export async function updateAffiliateProduct(ownerId, productId, updates) {
 		"ebayAffiliateUrl",
 	];
 	for (const key of allowed) {
-		if (updates[key] !== undefined) product[key] = updates[key];
+		if (updates[key] === undefined) continue;
+		if (key === "affiliateUrl" || key === "ebayAffiliateUrl") {
+			const clean = cleanPublicUrl(updates[key]);
+			if (!clean) throw new Error("The partner link must be a public http(s) address.");
+			product[key] = clean;
+		} else if (key === "category") {
+			const placed = mapToShopCategory(updates.category, product.name);
+			if (!placed) throw new Error("Pick one of the shop categories.");
+			product.category = placed.category;
+			product.subcategory = placed.subcategory;
+		} else {
+			product[key] = updates[key];
+		}
 	}
 	if (updates.price) {
 		product.charityProfit =

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { cleanPublicUrl, publicOnlyLookup } from "../utils/safeOutboundUrl.js";
 
 export function getByPath(obj, path) {
 	if (!path) return obj;
@@ -57,25 +58,36 @@ export function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products
 				"";
 
 			if (!title || !price || Number.isNaN(price)) return null;
+			const link = cleanPublicUrl(url);
+			if (!link) return null; // without a working partner link it can't be bought
+			const img = cleanPublicUrl(image);
 
 			return {
 				externalId: String(id || title),
 				name: String(title).slice(0, 200),
 				price,
-				images: image ? [image] : [],
+				images: img ? [img] : [],
 				additionalInfo: String(description).replace(/<[^>]+>/g, " ").slice(0, 500),
-				affiliateUrl: url,
-				category: item.category || item.product_type || "affiliate",
+				affiliateUrl: link,
+				category: item.category || item.product_type || "",
 			};
 		})
 		.filter(Boolean);
 }
 
 export async function fetchAffiliateApi({ apiUrl, apiKey, headers = {} }) {
+	const url = cleanPublicUrl(apiUrl);
+	if (!url) {
+		throw new Error("Enter a public http(s) API address.");
+	}
 	const config = {
 		method: "GET",
-		url: apiUrl,
+		url,
 		timeout: 25000,
+		maxRedirects: 3,
+		maxContentLength: 15 * 1024 * 1024,
+		// never connect to private/internal addresses, also after a redirect
+		lookup: publicOnlyLookup,
 		headers: { Accept: "application/json", ...headers },
 	};
 	if (apiKey) {

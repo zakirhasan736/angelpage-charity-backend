@@ -31,6 +31,8 @@ const affiliateConnectionSchema = new mongoose.Schema(
 		},
 		fieldMapping: { type: fieldMappingSchema, default: () => ({}) },
 		itemsPath: { type: String, default: "products" },
+		// shop category for items whose own category/name gives no match
+		defaultCategory: { type: String, default: "" },
 		lastSyncAt: { type: Date },
 		lastSyncStatus: {
 			type: String,
