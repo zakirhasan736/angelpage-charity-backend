@@ -11,6 +11,11 @@
 // dotenv.config();
 
 // const app = express();
+
+// Behind a hosting proxy / load balancer every request arrives from the proxy's
+// IP unless we trust X-Forwarded-For, which made all visitors share one rate
+// limit. TRUST_PROXY = number of proxy hops (default 1); set 0 to disable.
+app.set('trust proxy', Number.parseInt(process.env.TRUST_PROXY ?? '1', 10) || false);
 // const server = http.createServer(app);
 // // Load environment variables
 // const PORT = process.env.PORT || 5000;
@@ -84,6 +89,7 @@ import { startEscrowAutoReleaseJob } from './services/escrowAutoRelease.service.
 import { startWorkers } from './workers/index.js';
 import {
 	apiRateLimiter,
+	readRateLimiter,
 	authRateLimiter,
 	writeRateLimiter,
 } from './middlewares/rateLimit.middleware.js';
@@ -124,6 +130,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use('/api/auth', authRateLimiter);
+app.use('/api', readRateLimiter);
 app.use('/api', apiRateLimiter);
 app.use(
 	['/api/order', '/api/cart', '/api/products/create', '/api/email'],
