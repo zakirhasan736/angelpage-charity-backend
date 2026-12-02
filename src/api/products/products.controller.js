@@ -281,7 +281,7 @@ export const getAllProducts = async (req, res) => {
 		const products = await Product.find(query)
 			.populate("seller", "firstName lastName profileImage addresses charityName")
 			.populate("charity", "charityName charityID profileImage addresses")
-			.sort({ createdAt: -1 }); 
+			.sort({ isDemo: 1, createdAt: -1 }); 
 
 		if (!products || products.length === 0) {
 			return res.status(200).json({ products: [] });
@@ -382,7 +382,7 @@ export const getProductsByCategory = async (req, res) => {
 		const products = await Product.find(query)
 			.populate("seller", "firstName lastName userName profileImage  addresses charityName")
 			.populate("charity", "charityName charityID profileImage   addresses")
-			.sort({ createdAt: -1 }); // Sort products by the latest creation date
+			.sort({ isDemo: 1, createdAt: -1 }); // Sort products by the latest creation date
 
 		if (!products || products.length === 0) {
 			return res.status(404).json({ message: "No products found for this category." });
@@ -433,7 +433,7 @@ export const getCategoryProducts = async (req, res) => {
 		const products = await Product.find(query)
 			.populate("seller", "firstName lastName userName profileImage  addresses charityName")
 			.populate("charity", "charityName charityID profileImage   addresses")
-			.sort({ createdAt: -1 }); // Sort by creation date (newest first)
+			.sort({ isDemo: 1, createdAt: -1 }); // Sort by creation date (newest first)
 
 		if (!products || products.length === 0) {
 			return res.status(200).json({ products: [] });
@@ -467,7 +467,7 @@ export const getProductsByLatest = async (_req, res) => {
 		const products = await Product.find({ isArchived: false, status: "LIVE" })
 			.populate("seller", "firstName lastName userName profileImage  addresses charityName")
 			.populate("charity", "charityName charityID profileImage   addresses")
-			.sort({ createdAt: -1 })
+			.sort({ isDemo: 1, createdAt: -1 })
 			.limit(10);
 
 		if (!products || products.length === 0) {
@@ -503,7 +503,7 @@ export const getRelatedProducts = async (req, res) => {
 
 	try {
 		const products = await Product.find({ category, isArchived: false, status: "LIVE" })
-			.sort({ createdAt: -1 })
+			.sort({ isDemo: 1, createdAt: -1 })
 			.limit(10)
 			.populate('charity', 'charityName profileImage');
 
@@ -584,6 +584,7 @@ export const getProductDetails = async (req, res) => {
 				affiliateUrl: product.affiliateUrl || null,
 				outboundUrl: affiliateOutUrl(product),
 				isPromoted: product.isPromoted || false,
+				isDemo: Boolean(product.isDemo),
 				socialPosting: product.socialPosting,
 				reviewSummary,
 				category: product.category,

@@ -134,7 +134,7 @@ export const getPublishedGallery = async (req, res) => {
 		if (tag) query.tags = tag;
 
 		const items = await GalleryItem.find(query)
-			.sort({ publishedAt: -1, createdAt: -1 })
+			.sort({ isDemo: 1, publishedAt: -1, createdAt: -1 })
 			.limit(Number(limit))
 			.skip((Number(page) - 1) * Number(limit))
 			.lean();

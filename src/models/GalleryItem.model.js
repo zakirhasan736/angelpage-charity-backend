@@ -61,8 +61,8 @@ const galleryItemSchema = new mongoose.Schema(
 		},
 		publishedAt: { type: Date },
 		featured: { type: Boolean, default: false },
-		likeCount: { type: Number, default: 0, min: 0 },
-		commentCount: { type: Number, default: 0, min: 0 },
+		// sample reel from `npm run seed:demo`
+		isDemo: { type: Boolean, default: false, index: true },
 		viewCount: { type: Number, default: 0 },
 		// post this reel to the author's own connected accounts when published
 		crossPost: {

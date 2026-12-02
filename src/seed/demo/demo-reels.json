@@ -1,0 +1,119 @@
+[
+ {
+  "slug": "demo-reel-dress-to-meals",
+  "title": "This $48 dress became 12 meals",
+  "caption": "A wrap dress sold on Angelpage paid for 12 hot meals at a partner food bank.",
+  "charityIndex": 0,
+  "tags": [
+   "impact",
+   "women"
+  ],
+  "url": "/demo/reels/demo-reel-dress-to-meals.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-dress-to-meals.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-coats-to-shelters",
+  "title": "From your closet to a shelter",
+  "caption": "Coats you list in December go straight to our Winter Coat Drive partners.",
+  "charityIndex": 1,
+  "tags": [
+   "winter",
+   "coats"
+  ],
+  "url": "/demo/reels/demo-reel-coats-to-shelters.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-coats-to-shelters.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-finds-under-25",
+  "title": "Finds under $25",
+  "caption": "Our favourite pre-loved pieces this week, all under $25 and all supporting charities.",
+  "charityIndex": 2,
+  "tags": [
+   "deals",
+   "picks"
+  ],
+  "url": "/demo/reels/demo-reel-finds-under-25.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-finds-under-25.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-boots-resoled",
+  "title": "Unboxing: resoled Chelsea boots",
+  "caption": "A second life for good suede. Resoled, brushed and ready for another ten winters.",
+  "charityIndex": 3,
+  "tags": [
+   "shoes",
+   "unboxing"
+  ],
+  "url": "/demo/reels/demo-reel-boots-resoled.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-boots-resoled.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-books-for-libraries",
+  "title": "Books for school libraries",
+  "caption": "Every book sold helps stock a school library. Vote for the next one.",
+  "charityIndex": 2,
+  "tags": [
+   "books",
+   "education"
+  ],
+  "url": "/demo/reels/demo-reel-books-for-libraries.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-books-for-libraries.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-homeware-haul",
+  "title": "Homeware haul for a good cause",
+  "caption": "Vases, lamps and teapots from local charity shops, now online.",
+  "charityIndex": 0,
+  "tags": [
+   "homeware",
+   "haul"
+  ],
+  "url": "/demo/reels/demo-reel-homeware-haul.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-homeware-haul.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-beach-cleanup",
+  "title": "Behind the scenes: a beach clean-up",
+  "caption": "Volunteers clear plastic from the shore, funded by pre-loved sales.",
+  "charityIndex": 3,
+  "tags": [
+   "environment",
+   "volunteers"
+  ],
+  "url": "/demo/reels/demo-reel-beach-cleanup.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-beach-cleanup.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-tech-second-life",
+  "title": "Give tech a second life",
+  "caption": "Tested, reset and ready. Pre-loved tech keeps e-waste down and funds charities.",
+  "charityIndex": 1,
+  "tags": [
+   "electronics",
+   "sustainability"
+  ],
+  "url": "/demo/reels/demo-reel-tech-second-life.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-tech-second-life.webp",
+  "durationSec": 8
+ },
+ {
+  "slug": "demo-reel-how-a-sale-splits",
+  "title": "Where your money goes",
+  "caption": "Up to 90% of every sale goes to the charity you choose. Here is how it splits.",
+  "charityIndex": 0,
+  "tags": [
+   "transparency",
+   "how-it-works"
+  ],
+  "url": "/demo/reels/demo-reel-how-a-sale-splits.mp4",
+  "thumbnailUrl": "/demo/reels/demo-reel-how-a-sale-splits.webp",
+  "durationSec": 8
+ }
+]

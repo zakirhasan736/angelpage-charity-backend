@@ -10,6 +10,7 @@
     "migrate:charities": "node src/migrateCharitiesToSupabase.js",
     "migrate:product-slugs": "node src/migrateProductSlugs.js",
     "seed:blog": "node src/seedBlogPosts.js",
+    "seed:demo": "node src/seedDemo.js",
     "start": "node dist/server.js"
   },
   "dependencies": {

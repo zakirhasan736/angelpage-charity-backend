@@ -70,7 +70,7 @@ export const getPublishedEvents = async (req, res) => {
 		const pageLimit = Math.min(500, Math.max(1, Number(limit) || 12));
 		const total = await CommunityEvent.countDocuments(query);
 		const events = await CommunityEvent.find(query)
-			.sort({ featuredOnHomepage: -1, startAt: -1, createdAt: -1 })
+			.sort({ isDemo: 1, featuredOnHomepage: -1, startAt: -1, createdAt: -1 })
 			.skip((pageNumber - 1) * pageLimit)
 			.limit(pageLimit)
 			.select("-pollOptions.votes");
