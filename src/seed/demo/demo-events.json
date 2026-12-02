@@ -2,7 +2,7 @@
  {
   "slug": "demo-winter-coat-drive",
   "title": "Winter Coat Drive: 1,500 warm coats for families",
-  "topic": "Homelessness",
+  "topic": "Homelessness & housing",
   "eventType": "donation",
   "featured": true,
   "start": -12,
@@ -30,7 +30,7 @@
  {
   "slug": "demo-holiday-meals-appeal",
   "title": "Feed 1,000 families this holiday season",
-  "topic": "Food security",
+  "topic": "Food & hunger",
   "eventType": "donation",
   "featured": false,
   "start": -5,
@@ -104,7 +104,7 @@
  {
   "slug": "demo-shelter-animals-appeal",
   "title": "Warm beds for shelter animals",
-  "topic": "Animal welfare",
+  "topic": "Animals",
   "eventType": "donation",
   "featured": false,
   "start": -20,
@@ -146,7 +146,7 @@
  {
   "slug": "demo-live-qa-where-money-goes",
   "title": "Live Q&A: where your purchase goes",
-  "topic": "Transparency",
+  "topic": "Shop for good",
   "eventType": "live_session",
   "featured": false,
   "start": 15,
@@ -161,7 +161,7 @@
  {
   "slug": "demo-clean-water-wells",
   "title": "Clean water: repair 12 village wells",
-  "topic": "Clean water",
+  "topic": "Health & wellbeing",
   "eventType": "donation",
   "featured": false,
   "start": -14,
@@ -231,7 +231,7 @@
  {
   "slug": "demo-senior-companionship",
   "title": "Weekly visits for isolated seniors",
-  "topic": "Seniors",
+  "topic": "Seniors & veterans",
   "eventType": "donation",
   "featured": false,
   "start": -10,
@@ -259,7 +259,7 @@
  {
   "slug": "demo-veterans-career-fair",
   "title": "Veterans career fair and résumé clinic",
-  "topic": "Veterans",
+  "topic": "Seniors & veterans",
   "eventType": "general",
   "featured": false,
   "start": 12,
@@ -273,7 +273,7 @@
  {
   "slug": "demo-live-thrift-styling",
   "title": "Live: styling pre-loved pieces for winter",
-  "topic": "Circular fashion",
+  "topic": "Shop for good",
   "eventType": "live_session",
   "featured": false,
   "start": 3,
@@ -288,7 +288,7 @@
  {
   "slug": "demo-disaster-relief-kits",
   "title": "Emergency relief kits for storm-hit families",
-  "topic": "Disaster relief",
+  "topic": "Homelessness & housing",
   "eventType": "donation",
   "featured": false,
   "start": -3,
@@ -316,7 +316,7 @@
  {
   "slug": "demo-vote-youth-sports",
   "title": "Vote: which youth team gets new kit?",
-  "topic": "Youth sports",
+  "topic": "Children & families",
   "eventType": "general",
   "featured": false,
   "start": -2,
@@ -347,7 +347,7 @@
  {
   "slug": "demo-community-walk",
   "title": "5K community walk for wellbeing",
-  "topic": "Mental health",
+  "topic": "Health & wellbeing",
   "eventType": "general",
   "featured": false,
   "start": 18,
@@ -361,7 +361,7 @@
  {
   "slug": "demo-hospital-toy-drive",
   "title": "Toys for children spending the holidays in hospital",
-  "topic": "Children’s health",
+  "topic": "Health & wellbeing",
   "eventType": "donation",
   "featured": false,
   "start": -6,
@@ -389,7 +389,7 @@
  {
   "slug": "demo-live-upcycling-workshop",
   "title": "Live workshop: upcycle a denim jacket",
-  "topic": "Sustainability",
+  "topic": "Environment",
   "eventType": "live_session",
   "featured": false,
   "start": 8,
@@ -404,7 +404,7 @@
  {
   "slug": "demo-community-garden",
   "title": "Grow food: a new community garden in Detroit",
-  "topic": "Food security",
+  "topic": "Food & hunger",
   "eventType": "donation",
   "featured": false,
   "start": -18,
@@ -432,7 +432,7 @@
  {
   "slug": "demo-live-story-hour",
   "title": "Live story hour with children’s authors",
-  "topic": "Literacy",
+  "topic": "Education",
   "eventType": "live_session",
   "featured": false,
   "start": 5,
@@ -447,7 +447,7 @@
  {
   "slug": "demo-adoption-day",
   "title": "Adoption day: meet dogs looking for homes",
-  "topic": "Animal welfare",
+  "topic": "Animals",
   "eventType": "general",
   "featured": false,
   "start": 10,
@@ -489,7 +489,7 @@
  {
   "slug": "demo-girls-coding-club",
   "title": "Laptops for a girls’ after-school coding club",
-  "topic": "Women and girls",
+  "topic": "Education",
   "eventType": "donation",
   "featured": false,
   "start": -9,
@@ -517,7 +517,7 @@
  {
   "slug": "demo-food-boxes",
   "title": "Fresh food boxes for families this winter",
-  "topic": "Food security",
+  "topic": "Food & hunger",
   "eventType": "donation",
   "featured": false,
   "start": -4,
@@ -545,7 +545,7 @@
  {
   "slug": "demo-music-lessons",
   "title": "Free music lessons for 100 kids",
-  "topic": "Arts",
+  "topic": "Children & families",
   "eventType": "donation",
   "featured": false,
   "start": -15,
@@ -604,7 +604,7 @@
  {
   "slug": "demo-blood-drive",
   "title": "Community blood drive, Columbus",
-  "topic": "Health",
+  "topic": "Health & wellbeing",
   "eventType": "general",
   "featured": false,
   "start": 14,
@@ -618,7 +618,7 @@
  {
   "slug": "demo-live-charity-auction",
   "title": "Live charity auction: vintage finds",
-  "topic": "Fundraising",
+  "topic": "Community",
   "eventType": "live_session",
   "featured": false,
   "start": 20,
@@ -647,7 +647,7 @@
  {
   "slug": "demo-baby-essentials",
   "title": "Baby essentials for new parents",
-  "topic": "Families",
+  "topic": "Children & families",
   "eventType": "donation",
   "featured": false,
   "start": -7,
@@ -671,5 +671,213 @@
    ]
   ],
   "coverImage": "/demo/events/demo-baby-essentials.webp"
+ },
+ {
+  "slug": "demo-community-fridges",
+  "title": "Community fridges: 10 new fridges across Chicago",
+  "topic": "Food & hunger",
+  "eventType": "general",
+  "featured": false,
+  "start": 5,
+  "end": 5.3,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Help us stock and launch 10 free community fridges. Bring food to share, or volunteer for a restock shift.",
+  "body": "Each fridge is hosted by a local business and restocked daily by volunteers.\n\nDrop-off guidelines and shift sign-ups are at the launch.",
+  "coverImage": "/demo/events/demo-community-fridges.webp"
+ },
+ {
+  "slug": "demo-sleep-out",
+  "title": "Sleep Out: 300 shelter beds for winter",
+  "topic": "Homelessness & housing",
+  "eventType": "donation",
+  "featured": false,
+  "start": -6,
+  "end": 20,
+  "goal": 18000,
+  "raised": 10350,
+  "excerpt": "Sponsor a supporter sleeping out for one night. Every $30 funds a warm shelter bed for a week.",
+  "body": "Supporters spend one night outdoors with sleeping bags provided, so others don’t have to.\n\nAll money goes to partner shelters’ winter beds.",
+  "coverImage": "/demo/events/demo-sleep-out.webp",
+  "funds": [
+   [
+    "Shelter beds",
+    70
+   ],
+   [
+    "Meals and blankets",
+    20
+   ],
+   [
+    "Outreach",
+    10
+   ]
+  ]
+ },
+ {
+  "slug": "demo-live-night-at-shelter",
+  "title": "Live: a night at a family shelter",
+  "topic": "Homelessness & housing",
+  "eventType": "live_session",
+  "featured": false,
+  "start": 11,
+  "end": 11.06,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Shelter staff answer your questions live: who stays, what they need most, and how donations are spent.",
+  "body": "Join the shelter team for an honest conversation about family homelessness.\n\nThe recording stays up afterwards.",
+  "coverImage": "/demo/events/demo-live-night-at-shelter.webp",
+  "live": "https://www.youtube.com/@angelpage"
+ },
+ {
+  "slug": "demo-cat-rescue",
+  "title": "Spay, vaccinate and rehome 200 cats",
+  "topic": "Animals",
+  "eventType": "donation",
+  "featured": false,
+  "start": -9,
+  "end": 24,
+  "goal": 9000,
+  "raised": 5480,
+  "excerpt": "Street cats get vet checks, vaccinations and a path to adoption. $45 covers one cat.",
+  "body": "Partner rescues trap, treat and rehome cats, and return feral cats to managed colonies.\n\nYou’ll get an update when your cat is adopted.",
+  "coverImage": "/demo/events/demo-cat-rescue.webp",
+  "funds": [
+   [
+    "Vet care",
+    60
+   ],
+   [
+    "Food and litter",
+    25
+   ],
+   [
+    "Adoption events",
+    15
+   ]
+  ]
+ },
+ {
+  "slug": "demo-live-rescue-vets",
+  "title": "Live: ask the rescue vets",
+  "topic": "Animals",
+  "eventType": "live_session",
+  "featured": false,
+  "start": 16,
+  "end": 16.05,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Two shelter vets answer questions on adopting, first vet visits and caring for older pets.",
+  "body": "Send questions in the chat during the stream.\n\nThe recording stays up afterwards.",
+  "coverImage": "/demo/events/demo-live-rescue-vets.webp",
+  "live": "https://www.youtube.com/@angelpage"
+ },
+ {
+  "slug": "demo-foster-gifts",
+  "title": "Holiday gifts for 500 children in foster care",
+  "topic": "Children & families",
+  "eventType": "donation",
+  "featured": false,
+  "start": -4,
+  "end": 19,
+  "goal": 12500,
+  "raised": 8900,
+  "excerpt": "Every child on our partners’ lists gets a gift chosen for their age, wrapped by volunteers.",
+  "body": "Social workers share each child’s age and interests, never their names.\n\nGifts are delivered to foster families in mid-December.",
+  "coverImage": "/demo/events/demo-foster-gifts.webp",
+  "funds": [
+   [
+    "Gifts",
+    80
+   ],
+   [
+    "Wrapping and delivery",
+    20
+   ]
+  ]
+ },
+ {
+  "slug": "demo-tea-dance",
+  "title": "Afternoon tea dance for older neighbours",
+  "topic": "Seniors & veterans",
+  "eventType": "general",
+  "featured": false,
+  "start": 13,
+  "end": 13.15,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Live band, tea and cake, and transport for anyone who needs it. Volunteers welcome.",
+  "body": "Organised with local senior centres. Wheelchair accessible.\n\nVolunteers help with transport, serving and dancing partners.",
+  "coverImage": "/demo/events/demo-tea-dance.webp"
+ },
+ {
+  "slug": "demo-service-dogs",
+  "title": "Service dogs for 10 veterans",
+  "topic": "Seniors & veterans",
+  "eventType": "donation",
+  "featured": false,
+  "start": -11,
+  "end": 35,
+  "goal": 30000,
+  "raised": 14700,
+  "excerpt": "A trained service dog helps a veteran live independently. Fund training for 10 dogs this year.",
+  "body": "Each dog trains for 18 months before being matched with a veteran.\n\nThe partner covers lifetime vet support for every match.",
+  "coverImage": "/demo/events/demo-service-dogs.webp",
+  "funds": [
+   [
+    "Dog training",
+    75
+   ],
+   [
+    "Matching and follow-up",
+    15
+   ],
+   [
+    "Vet care",
+    10
+   ]
+  ]
+ },
+ {
+  "slug": "demo-swap-shop",
+  "title": "Swap shop Saturday, Austin",
+  "topic": "Shop for good",
+  "eventType": "general",
+  "featured": false,
+  "start": 8,
+  "end": 8.25,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Bring up to 10 clean items, leave with new-to-you finds. Leftovers go to charity shops.",
+  "body": "Free entry. Items are checked at the door.\n\nUnswapped items are donated to partner charity shops and listed on Angelpage.",
+  "coverImage": "/demo/events/demo-swap-shop.webp"
+ },
+ {
+  "slug": "demo-denim-drive",
+  "title": "Denim drive: 1,000 pairs of jeans in a month",
+  "topic": "Shop for good",
+  "eventType": "donation",
+  "featured": false,
+  "start": -2,
+  "end": 28,
+  "goal": 5000,
+  "raised": 1850,
+  "excerpt": "List or donate your old jeans this month. Every pair sold funds the same charity, and we top it up.",
+  "body": "Wearable jeans are listed on Angelpage; worn-out denim is recycled into insulation.\n\nDonations here fund collection and recycling.",
+  "coverImage": "/demo/events/demo-denim-drive.webp",
+  "funds": [
+   [
+    "Collection points",
+    50
+   ],
+   [
+    "Recycling",
+    35
+   ],
+   [
+    "Listing and photos",
+    15
+   ]
+  ]
  }
 ]
