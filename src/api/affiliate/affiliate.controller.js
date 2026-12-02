@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import AffiliateConnection from "../../models/AffiliateConnection.model.js";
 import {
 	encryptSecret,
@@ -17,6 +18,8 @@ import {
 import { fetchEbayCuratedFeed } from "../../services/ebayAffiliate.service.js";
 import { enqueueJob } from "../../services/jobQueue.service.js";
 import { isAdminRole } from "../../constants/adminRoles.js";
+import { canonicalCategory, mapToShopCategory } from "../../utils/shopCategory.js";
+import { cleanPublicUrl } from "../../utils/safeOutboundUrl.js";
 
 function resolveOwner(req) {
 	const { userId, role, charityId, permissions = [] } = req.user;
@@ -76,21 +79,28 @@ export const createConnection = async (req, res) => {
 			fieldMapping,
 			itemsPath,
 			syncNow,
+			defaultCategory,
 		} = req.body;
 
-		if (!apiUrl?.trim()) {
+		const isEbay = provider === "ebay";
+		if (!isEbay && !apiUrl?.trim()) {
 			return res.status(400).json({ error: "API URL is required." });
+		}
+		if (!isEbay && !cleanPublicUrl(apiUrl)) {
+			return res.status(400).json({ error: "Enter a public http(s) API address." });
 		}
 
 		const connection = new AffiliateConnection({
 			ownerId: owner.ownerId,
 			ownerRole: owner.ownerRole,
 			label: label || "Affiliate API",
-			apiUrl: apiUrl.trim(),
+			// eBay uses Angelpage's eBay Partner Network feed; no URL needed
+			apiUrl: isEbay ? "https://api.ebay.com/buy/browse/v1" : apiUrl.trim(),
 			affiliateId: affiliateId || "",
 			provider: provider || "generic",
 			fieldMapping: fieldMapping || {},
 			itemsPath: itemsPath || "products",
+			defaultCategory: canonicalCategory(defaultCategory) || "",
 			apiKeyEncrypted: apiKey ? encryptSecret(apiKey) : undefined,
 		});
 		await connection.save();
@@ -115,6 +125,7 @@ export const createConnection = async (req, res) => {
 export const updateConnection = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		const connection = await AffiliateConnection.findOne({
 			_id: req.params.connectionId,
 			ownerId: owner?.ownerId,
@@ -123,8 +134,22 @@ export const updateConnection = async (req, res) => {
 
 		if (!connection) return res.status(404).json({ error: "Connection not found." });
 
-		const { label, apiUrl, apiKey, affiliateId, fieldMapping, itemsPath, active } =
-			req.body;
+		const {
+			label,
+			apiUrl,
+			apiKey,
+			affiliateId,
+			fieldMapping,
+			itemsPath,
+			active,
+			defaultCategory,
+		} = req.body;
+		if (apiUrl && connection.provider !== "ebay" && !cleanPublicUrl(apiUrl)) {
+			return res.status(400).json({ error: "Enter a public http(s) API address." });
+		}
+		if (defaultCategory !== undefined) {
+			connection.defaultCategory = canonicalCategory(defaultCategory) || "";
+		}
 		if (label) connection.label = label;
 		if (apiUrl) connection.apiUrl = apiUrl.trim();
 		if (affiliateId !== undefined) connection.affiliateId = affiliateId;
@@ -143,6 +168,7 @@ export const updateConnection = async (req, res) => {
 export const deleteConnection = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		await AffiliateConnection.deleteOne({
 			_id: req.params.connectionId,
 			ownerId: owner?.ownerId,
@@ -157,17 +183,22 @@ export const deleteConnection = async (req, res) => {
 export const testConnection = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
-		const connection = await AffiliateConnection.findOne({
-			_id: req.params.connectionId || req.body.connectionId,
-			ownerId: owner?.ownerId,
-			ownerRole: owner?.ownerRole,
-		}).select("+apiKeyEncrypted");
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
+		// "/connections/new/test" checks an unsaved form before it is saved
+		const id = req.params.connectionId || req.body.connectionId;
+		const connection = mongoose.isValidObjectId(id)
+			? await AffiliateConnection.findOne({
+					_id: id,
+					ownerId: owner.ownerId,
+					ownerRole: owner.ownerRole,
+				}).select("+apiKeyEncrypted")
+			: null;
 
 		const body = req.body;
 		let sample;
 
 		if (body.provider === "ebay" || connection?.provider === "ebay") {
-			sample = await fetchEbayCuratedFeed({ limit: 3 });
+			sample = (await fetchEbayCuratedFeed({ limit: 20 })).map((i) => ({ ...i, name: i.title }));
 		} else {
 			const apiUrl = body.apiUrl || connection?.apiUrl;
 			const apiKey = body.apiKey
@@ -180,10 +211,18 @@ export const testConnection = async (req, res) => {
 				raw,
 				body.fieldMapping || connection?.fieldMapping,
 				body.itemsPath || connection?.itemsPath || "products",
-			).slice(0, 3);
+			);
 		}
 
-		res.json({ success: true, sampleCount: sample.length, sample });
+		// preview where each item would land in the shop
+		const fallback = body.defaultCategory || connection?.defaultCategory;
+		const preview = sample.slice(0, 3).map((p) => ({
+			name: p.name || p.title,
+			price: p.price,
+			image: p.images?.[0] || p.imageUrl || "",
+			shop: mapToShopCategory(p.category, p.name || p.title, fallback),
+		}));
+		res.json({ success: true, sampleCount: sample.length, sample: preview });
 	} catch (error) {
 		res.status(400).json({ error: error.message });
 	}
@@ -192,6 +231,7 @@ export const testConnection = async (req, res) => {
 export const syncConnection = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		const connection = await AffiliateConnection.findOne({
 			_id: req.params.connectionId,
 			ownerId: owner?.ownerId,
@@ -215,6 +255,7 @@ export const syncConnection = async (req, res) => {
 export const getAffiliateProducts = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		const ownerId =
 			req.query.ownerId && isAdminRole(req.user.role)
 				? req.query.ownerId
@@ -230,6 +271,7 @@ export const getAffiliateProducts = async (req, res) => {
 export const patchAffiliateProduct = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		const product = await updateAffiliateProduct(
 			owner.ownerId,
 			req.params.productId,
@@ -244,6 +286,7 @@ export const patchAffiliateProduct = async (req, res) => {
 export const deleteAffiliateProduct = async (req, res) => {
 	try {
 		const owner = resolveOwner(req);
+		if (!owner) return res.status(403).json({ error: "Unauthorized" });
 		await removeAffiliateProduct(owner.ownerId, req.params.productId);
 		res.json({ success: true });
 	} catch (error) {
@@ -268,7 +311,7 @@ export const importEbayFeedAdmin = async (req, res) => {
 				price: item.price,
 				images: item.imageUrl ? [item.imageUrl] : [],
 				affiliateUrl: item.itemWebUrl,
-				category: "affiliate",
+				category: "", // placed by mapToShopCategory from the title
 				checkoutMode: "affiliate_redirect",
 				source: "ebay_affiliate",
 			})),
