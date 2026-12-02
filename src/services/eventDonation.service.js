@@ -99,6 +99,9 @@ export async function createEventDonationCheckout({
 	if (!event) {
 		throw new Error("Donation event not found.");
 	}
+	if (event.isDemo) {
+		throw new Error("This is a sample event and can't take donations.");
+	}
 
 	const parsedAmount = Number(amount);
 	if (!Number.isFinite(parsedAmount) || parsedAmount < 1) {

@@ -30,6 +30,8 @@ export interface ICommunityEvent extends Document {
 	pollOptions: IPollOption[];
 	status: "draft" | "pending_review" | "published" | "ended";
 	featuredOnHomepage: boolean;
+	/** Sample event from `npm run seed:demo`: labelled, takes no donations. */
+	isDemo?: boolean;
 	authorId: Types.ObjectId;
 	authorRole: "ADMIN" | "CHARITY";
 	authorName: string;
@@ -82,6 +84,7 @@ const communityEventSchema = new Schema<ICommunityEvent>(
 			default: "pending_review",
 		},
 		featuredOnHomepage: { type: Boolean, default: false },
+		isDemo: { type: Boolean, default: false, index: true },
 		authorId: { type: Schema.Types.ObjectId, required: true },
 		authorRole: {
 			type: String,

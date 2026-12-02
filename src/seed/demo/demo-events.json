@@ -1,0 +1,161 @@
+[
+ {
+  "slug": "demo-winter-coat-drive",
+  "title": "Winter Coat Drive: 1,500 warm coats for families",
+  "topic": "Homelessness",
+  "eventType": "donation",
+  "featured": true,
+  "start": -12,
+  "end": 24,
+  "goal": 15000,
+  "raised": 9420,
+  "excerpt": "Every pre-loved coat sold this month, plus every donation here, puts a warm coat on a child or parent who needs one.",
+  "body": "Winters are getting colder and shelters are full. Our partner shelters hand out new and checked pre-loved coats to families.\n\nYour donation buys coats in the sizes shelters run out of first: children's 4-8 and men's XL.",
+  "funds": [
+   [
+    "Children's coats",
+    50
+   ],
+   [
+    "Adult coats, sizes XL+",
+    35
+   ],
+   [
+    "Shelter delivery",
+    15
+   ]
+  ],
+  "coverImage": "/demo/events/demo-winter-coat-drive.webp"
+ },
+ {
+  "slug": "demo-holiday-meals-appeal",
+  "title": "Feed 1,000 families this holiday season",
+  "topic": "Food security",
+  "eventType": "donation",
+  "featured": false,
+  "start": -5,
+  "end": 30,
+  "goal": 25000,
+  "raised": 18300,
+  "excerpt": "$25 fills a holiday grocery box for a family of four, delivered by a partner food bank the week before the holidays.",
+  "body": "Our partner food bank packs and delivers holiday boxes with fresh produce, a main dish and pantry staples to families referred by local schools.",
+  "funds": [
+   [
+    "Grocery boxes",
+    80
+   ],
+   [
+    "Delivery vans",
+    15
+   ],
+   [
+    "Volunteer kits",
+    5
+   ]
+  ],
+  "coverImage": "/demo/events/demo-holiday-meals-appeal.webp"
+ },
+ {
+  "slug": "demo-vote-next-library",
+  "title": "Vote: which school library should we stock next?",
+  "topic": "Education",
+  "eventType": "general",
+  "featured": false,
+  "start": -3,
+  "end": 18,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "2,000 donated books are ready for a school library. Help choose which school gets them first.",
+  "body": "Books donated and sold through Angelpage fund a school library program. This round, three schools applied. Your vote decides who goes first.",
+  "poll": [
+   "Which library should get the books first?",
+   [
+    [
+     "A primary school in Chicago",
+     146
+    ],
+    [
+     "A middle school in Austin",
+     121
+    ],
+    [
+     "A K-8 school in Portland",
+     98
+    ]
+   ]
+  ],
+  "coverImage": "/demo/events/demo-vote-next-library.webp"
+ },
+ {
+  "slug": "demo-live-beach-cleanup",
+  "title": "Live: community beach clean-up",
+  "topic": "Environment",
+  "eventType": "live_session",
+  "featured": false,
+  "start": 4,
+  "end": 4.1,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Join volunteers live from the coast as they clear plastic from the shoreline. Ask questions in the chat.",
+  "body": "Volunteers run monthly clean-ups funded by pre-loved sales. This session streams live, with a Q&A about where the plastic goes next.",
+  "live": "https://www.youtube.com/@angelpage",
+  "coverImage": "/demo/events/demo-live-beach-cleanup.webp"
+ },
+ {
+  "slug": "demo-shelter-animals-appeal",
+  "title": "Warm beds for shelter animals",
+  "topic": "Animal welfare",
+  "eventType": "donation",
+  "featured": false,
+  "start": -20,
+  "end": 10,
+  "goal": 8000,
+  "raised": 6150,
+  "excerpt": "Blankets, beds and vet checks for 300 dogs and cats waiting for homes this winter.",
+  "body": "Rescue shelters spend more in winter on heating, bedding and vet care. Every donation goes straight to partner shelters.",
+  "funds": [
+   [
+    "Beds and blankets",
+    45
+   ],
+   [
+    "Vet checks",
+    40
+   ],
+   [
+    "Heating",
+    15
+   ]
+  ],
+  "coverImage": "/demo/events/demo-shelter-animals-appeal.webp"
+ },
+ {
+  "slug": "demo-brooklyn-popup-shop",
+  "title": "Pop-up charity shop weekend, Brooklyn",
+  "topic": "Community",
+  "eventType": "general",
+  "featured": false,
+  "start": 9,
+  "end": 11,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "Two days of rails, records and homeware from local charity shops, with drop-off for donations.",
+  "body": "Bring a bag of clothes to donate and leave with something new-to-you. Every sale supports the charity that runs the rail.\n\nFree entry. Venue details are shared with registered visitors.",
+  "coverImage": "/demo/events/demo-brooklyn-popup-shop.webp"
+ },
+ {
+  "slug": "demo-live-qa-where-money-goes",
+  "title": "Live Q&A: where your purchase goes",
+  "topic": "Transparency",
+  "eventType": "live_session",
+  "featured": false,
+  "start": 15,
+  "end": 15.05,
+  "goal": 0,
+  "raised": 0,
+  "excerpt": "The Angelpage team walks through the money from a single sale, live, and answer your questions.",
+  "body": "A 45-minute live session: how charity profit, seller share and platform fees are split, how payouts reach charities, and how we check listings.",
+  "live": "https://www.youtube.com/@angelpage",
+  "coverImage": "/demo/events/demo-live-qa-where-money-goes.webp"
+ }
+]
