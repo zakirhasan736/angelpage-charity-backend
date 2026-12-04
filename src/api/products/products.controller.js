@@ -126,6 +126,27 @@ export const createProduct = async (req, res) => {
 			});
 			videos.push({ url: result.secure_url, altText: name || "" });
 		}
+		// Branded catalogue photos are already on Cloudinary. Accept only those URLs.
+		if (req.body?.imageUrls) {
+			let remote = req.body.imageUrls;
+			if (typeof remote === "string") {
+				try {
+					remote = JSON.parse(remote);
+				} catch {
+					remote = [];
+				}
+			}
+			if (Array.isArray(remote)) {
+				for (const url of remote) {
+					if (
+						typeof url === "string" &&
+						url.startsWith("https://res.cloudinary.com/")
+					) {
+						images.push({ url, altText: name || "" });
+					}
+				}
+			}
+		}
 
 		// Determine the charity association based on the role
 		let charityId = null;
@@ -1141,7 +1162,7 @@ export const bulkCreateProducts = async (req, res) => {
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
 		try {
-			const { name, price, category, charity, subcategory, condition, brand, quantity } = item;
+			const { name, price, category, charity, subcategory, condition, brand, quantity, size } = item;
 
 			if (!name || price == null || !category) {
 				throw new Error("name, price, and category are required");
@@ -1180,6 +1201,7 @@ export const bulkCreateProducts = async (req, res) => {
 				subcategory: subcategory || "",
 				condition: condition || "",
 				brand: brand || "",
+				size: size || "",
 				charity: itemCharityId,
 				seller: userId,
 				quantity: parsedQuantity,

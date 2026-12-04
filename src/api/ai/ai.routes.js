@@ -10,6 +10,8 @@ import {
 	suggestEventHandler,
 	smartSearchHandler,
 	searchByImageHandler,
+	generateProductImagesHandler,
+	enrichSpreadsheetHandler,
 } from "./ai.controller.js";
 
 const router = Router();
@@ -63,6 +65,21 @@ router.post(
 	apiRateLimiter,
 	upload.single("image"),
 	searchByImageHandler,
+);
+
+router.post(
+	"/generate-product-images",
+	apiRateLimiter,
+	authMiddleware(["USER", "CHARITY", "ADMIN"]),
+	upload.single("image"),
+	generateProductImagesHandler,
+);
+
+router.post(
+	"/enrich-spreadsheet",
+	apiRateLimiter,
+	authMiddleware(["USER", "CHARITY", "ADMIN"]),
+	enrichSpreadsheetHandler,
 );
 
 export default router;

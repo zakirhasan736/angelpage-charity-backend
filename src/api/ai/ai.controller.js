@@ -5,15 +5,13 @@ import {
 	suggestEvent,
 	smartProductSearch,
 	searchProductsByImage,
-	isGeminiConfigured,
-} from "../../services/gemini.service.js";
+	generateBrandedProductImages,
+	enrichSpreadsheetRows,
+	aiPublicStatus,
+} from "../../services/openai.service.js";
 
 export const aiStatus = (req, res) => {
-	res.json({
-		enabled: isGeminiConfigured(),
-		model: process.env.GEMINI_MODEL || "gemini-2.0-flash-lite",
-		fallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-2.0-flash-lite",
-	});
+	res.json(aiPublicStatus());
 };
 
 export const analyzeImage = async (req, res) => {
@@ -70,6 +68,37 @@ export const smartSearchHandler = async (req, res) => {
 	} catch (err) {
 		console.error("smartSearch:", err.message);
 		res.status(500).json({ error: err.message || "Smart search failed." });
+	}
+};
+
+export const generateProductImagesHandler = async (req, res) => {
+	try {
+		const hint = String(req.body?.hint || req.body?.title || "").trim();
+		const result = await generateBrandedProductImages({
+			imageBuffer: req.file?.buffer,
+			mimeType: req.file?.mimetype,
+			hint,
+			title: req.body?.title || "",
+			brand: req.body?.brand || "",
+		});
+		res.json({ success: true, ...result });
+	} catch (err) {
+		console.error("generateProductImages:", err.message);
+		res.status(500).json({ error: err.message || "Product image generation failed." });
+	}
+};
+
+export const enrichSpreadsheetHandler = async (req, res) => {
+	try {
+		const rows = req.body?.rows;
+		if (!Array.isArray(rows) || rows.length === 0) {
+			return res.status(400).json({ error: "A rows array is required." });
+		}
+		const result = await enrichSpreadsheetRows(rows);
+		res.json({ success: true, ...result });
+	} catch (err) {
+		console.error("enrichSpreadsheet:", err.message);
+		res.status(500).json({ error: err.message || "Spreadsheet assist failed." });
 	}
 };
 
