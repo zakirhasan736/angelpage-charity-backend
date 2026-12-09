@@ -22,6 +22,8 @@ import aiRoutes from "../api/ai/ai.routes.js";
 import galleryRoutes from "../api/gallery/gallery.routes.js";
 import socialConnectRoutes from "../api/socialConnect/socialConnect.routes.js";
 import categoriesRoutes from "../api/categories/categories.routes.js";
+import alertsRoutes from "../api/alerts/alerts.routes.js";
+import campaignsRoutes from "../api/campaigns/campaigns.routes.js";
 
 const router = Router();
 
@@ -52,5 +54,7 @@ router.use("/social", socialRoutes);
 router.use("/ai", aiRoutes);
 router.use("/gallery", galleryRoutes);
 router.use("/social-connect", socialConnectRoutes);
+router.use("/alerts", alertsRoutes);
+router.use("/campaigns", campaignsRoutes);
 
 export default router;

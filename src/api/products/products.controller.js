@@ -21,6 +21,8 @@ import {
 } from "../../utils/productSlug.js";
 import { calculateProfitSplit } from "../../utils/profitSplit.js";
 import { parseSellingMode, sellingModeFields, PROTECTED_PRODUCT_FIELDS } from "../../utils/sellingMode.js";
+import { searchProducts, shapeProduct } from "../../services/productSearch.service.js";
+import { ORIGINS, adminIdSet, dealInfo, dealQuery, originQuery, productOrigin, rawSellerId } from "../../utils/productOrigin.js";
 
 const parseSellAreas = (raw) => {
 	if (!raw) return [];
@@ -298,50 +300,57 @@ export const createProduct = async (req, res) => {
 
 
 // Fetch all products (public access)
+/**
+ * Public catalogue. Old callers (no params) still get every live item.
+ * Filters: ?origin=amazon,ebay,store,charity,seller,angelpage  ?deals=true
+ *   ?q=  ?category=  ?subcategory=  ?minPrice=  ?maxPrice=  ?condition=
+ *   ?sort=newest|price_asc|price_desc|deals  ?page=  ?limit=  ?promoted=true
+ * Every product carries `origin` (who sells it) and `deal` (was price, % off).
+ */
 export const getAllProducts = async (req, res) => {
-	const { isArchived , status, promoted} = req.query;
+	const { isArchived, status, promoted, origin, deals, q, category, subcategory, minPrice, maxPrice, condition, sort, page, limit } = req.query;
+	const filtered = Boolean(origin || deals || q || category || minPrice || maxPrice || condition || sort || page || limit);
 
 	try {
-		const query = {
-			...(status ? { status } : { status: "LIVE" }),
-		};
-		if (promoted === "true") {
-			query.isPromoted = true;
-		}
-		if (isArchived !== undefined) {
-			query.isArchived = isArchived === "true"; // Handle archived filter
-		} else {
-			query.isArchived = false; 
-		}
-
-		const products = await Product.find(query)
-			.populate("seller", "firstName lastName profileImage addresses charityName")
-			.populate("charity", "charityName charityID profileImage addresses")
-			.sort({ isDemo: 1, createdAt: -1 }); 
-
-		if (!products || products.length === 0) {
-			return res.status(200).json({ products: [] });
-		}
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0],
-			},
-			charity: {
-				charityName: product.charity?.charityName,
-				charityID: product.charity?.charityID,
-				profileImage: product.charity?.profileImage,
-				address: product.charity?.addresses?.[0],
-			},
-		}));
-
-		return res.status(200).json({ products: productsWithAddress });
+		const result = await searchProducts({
+			status: status || "LIVE",
+			isArchived: isArchived !== undefined ? isArchived === "true" : false,
+			promoted: promoted === "true",
+			origin,
+			deals: deals === "true",
+			q,
+			category,
+			subcategory,
+			minPrice,
+			maxPrice,
+			condition,
+			sort,
+			page,
+			limit: limit || (filtered ? 48 : 2000),
+			count: filtered,
+		});
+		return res.status(200).json({
+			products: result.products,
+			...(filtered ? { total: result.total, page: result.page, limit: result.limit } : {}),
+		});
 	} catch (error) {
 		console.error("Error fetching all products:", error);
 		return res.status(500).json({ message: "Failed to fetch all products." });
+	}
+};
+
+/** GET /products/origins: how many live items each source has (listing filter counts). */
+export const getOriginCounts = async (_req, res) => {
+	try {
+		const out = {};
+		for (const o of ORIGINS) {
+			const oq = await originQuery(o);
+			out[o] = await Product.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, oq] });
+		}
+		out.deals = await Product.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, dealQuery()] });
+		return res.json({ counts: out });
+	} catch (error) {
+		return res.status(500).json({ message: "Failed to count sources." });
 	}
 };
 
@@ -423,21 +432,8 @@ export const getProductsByCategory = async (req, res) => {
 		if (!products || products.length === 0) {
 			return res.status(404).json({ message: "No products found for this category." });
 		}
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0], // Include default address
-			},
-			charity: {
-				charityName: product.charity?.charityName,
-				charityID: product.charity?.charityID,
-				profileImage: product.charity?.profileImage,
-				address: product.charity?.addresses?.[0],
-			},
-		}));
+		const adminIds = await adminIdSet();
+		const productsWithAddress = products.map(product => shapeProduct(product, adminIds));
 		return res.status(200).json({ products: productsWithAddress });
 	} catch (error) {
 		console.error("Error fetching products by category:", error);
@@ -474,21 +470,8 @@ export const getCategoryProducts = async (req, res) => {
 		if (!products || products.length === 0) {
 			return res.status(200).json({ products: [] });
 		}
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0], // Include default address
-			},
-			charity: {
-				charityName: product.charity?.charityName,
-				charityID: product.charity?.charityID,
-				profileImage: product.charity?.profileImage,
-				address: product.charity?.addresses?.[0],
-			},
-		}));
+		const adminIds = await adminIdSet();
+		const productsWithAddress = products.map(product => shapeProduct(product, adminIds));
 
 		return res.status(200).json({ products: productsWithAddress });
 	} catch (error) {
@@ -510,21 +493,8 @@ export const getProductsByLatest = async (_req, res) => {
 			return res.status(404).json({ message: "No products found." });
 		} 
 
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0],
-			},
-			charity: {
-				charityName: product.charity?.charityName,
-				charityID: product.charity?.charityID,
-				profileImage: product.charity?.profileImage,
-				address: product.charity?.addresses?.[0],
-			},
-		}));
+		const adminIds = await adminIdSet();
+		const productsWithAddress = products.map(product => shapeProduct(product, adminIds));
 
 		return res.status(200).json({ products: productsWithAddress });
 	} catch (error) {
@@ -547,21 +517,8 @@ export const getRelatedProducts = async (req, res) => {
 			return res.status(404).json({ message: 'No related products found.' });
 		}
 
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0], // Include default address
-			},
-			charity: {
-				charityName: product.charity?.charityName,
-				charityID: product.charity?.charityID,
-				profileImage: product.charity?.profileImage,
-				address: product.charity?.addresses?.[0],
-			},
-		}));
+		const adminIds = await adminIdSet();
+		const productsWithAddress = products.map(product => shapeProduct(product, adminIds));
 
 		return res.status(200).json({ products: productsWithAddress });
 	} catch (err) {
@@ -620,6 +577,11 @@ export const getProductDetails = async (req, res) => {
 				affiliateUrl: product.affiliateUrl || null,
 				affiliateStoreName: product.affiliateStoreName || null,
 				outboundUrl: affiliateOutUrl(product),
+				compareAtPrice: product.compareAtPrice ?? null,
+				previousPrice: product.previousPrice ?? null,
+				priceDroppedAt: product.priceDroppedAt ?? null,
+				deal: dealInfo(product),
+				origin: productOrigin(product, { adminIds: await adminIdSet(), sellerId: rawSellerId(product) }),
 				isPromoted: product.isPromoted || false,
 				isDemo: Boolean(product.isDemo),
 				socialPosting: product.socialPosting,
@@ -693,15 +655,8 @@ export const getListingProducts = async (req, res) => {
 			.populate("charity", "charityName charityID profileImage addresses")
 			.sort({ createdAt: -1 });
 
-		const productsWithAddress = products.map(product => ({
-			...product.toObject(),
-			seller: {
-				firstName: product.seller?.firstName,
-				lastName: product.seller?.lastName,
-				profileImage: product.seller?.profileImage,
-				address: product.seller?.addresses?.[0], 
-			},
-		}));
+		const adminIds = await adminIdSet();
+		const productsWithAddress = products.map(product => shapeProduct(product, adminIds));
 
 		return res.status(200).json({ products: productsWithAddress });
 	} catch (error) {

@@ -115,7 +115,7 @@ const callChatOnce = async ({ prompt, imageBase64, mimeType, model }) => {
 	return parseJsonResponse(text);
 };
 
-const callChat = async ({ prompt, imageBase64, mimeType }) => {
+export const callChat = async ({ prompt, imageBase64, mimeType }) => {
 	const models = [...new Set([getChatModel(), getChatFallback()])];
 	let lastError;
 	for (const model of models) {

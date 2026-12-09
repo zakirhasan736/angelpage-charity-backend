@@ -12,6 +12,11 @@ export interface IProduct extends Document {
 	selectedCharityId: string;
 	selectCharityName: string;
 	price: number;
+	/** the store's "was"/list price, when a feed or seller gives one (deals) */
+	compareAtPrice?: number;
+	/** last price before the most recent cut, and when it was cut (price-drop deals + alerts) */
+	previousPrice?: number;
+	priceDroppedAt?: Date;
 	charityProfit: number;
 	sellerSharePercent?: number;
 	sellerProfit?: number;
@@ -77,6 +82,9 @@ const productSchema = new Schema<IProduct>(
 		selectedCharityId: { type: String, required: false },
 		additionalInfo: { type: String, required: false },
 		price: { type: Number, required: false },
+		compareAtPrice: { type: Number, min: 0 },
+		previousPrice: { type: Number, min: 0 },
+		priceDroppedAt: { type: Date, index: true },
 		charityProfit: { type: Number, required: false },
 		sellerSharePercent: { type: Number, default: 0, min: 0, max: 100 },
 		sellerProfit: { type: Number, required: false },
@@ -175,6 +183,44 @@ const productSchema = new Schema<IProduct>(
 productSchema.index({ status: 1, isArchived: 1, category: 1, _id: 1 });
 productSchema.index({ status: 1, isArchived: 1, createdAt: -1 });
 productSchema.index({ charity: 1, status: 1, isArchived: 1 });
+
+// Price drops: remember the price a document was loaded with, stamp a cut on
+// save, then tell shoppers watching the item (price alerts, favourites).
+productSchema.post("init", function (doc: any) {
+	doc.$locals.loadedPrice = doc.price;
+	doc.$locals.loadedStock = doc.stockRemaining;
+});
+productSchema.pre("save", function (next) {
+	const self: any = this;
+	const before = Number(self.$locals?.loadedPrice);
+	if (!self.isNew && self.isModified("price") && before > 0 && Number(self.price) > 0 && Number(self.price) < before) {
+		self.previousPrice = before;
+		self.priceDroppedAt = new Date();
+		self.$locals.priceDrop = { from: before, to: Number(self.price) };
+	}
+	const stockBefore = Number(self.$locals?.loadedStock);
+	if (!self.isNew && self.isModified("stockRemaining") && stockBefore <= 0 && Number(self.stockRemaining) > 0) {
+		self.$locals.backInStock = true;
+	}
+	next();
+});
+productSchema.post("save", function (doc: any) {
+	const drop = doc.$locals?.priceDrop;
+	const restock = doc.$locals?.backInStock;
+	doc.$locals.loadedPrice = doc.price;
+	doc.$locals.loadedStock = doc.stockRemaining;
+	if (!drop && !restock) return;
+	doc.$locals.priceDrop = null;
+	doc.$locals.backInStock = false;
+	if (doc.status !== "LIVE" || doc.isArchived || doc.isDemo) return;
+	// lazy import: the alerts service imports this model
+	import("../services/priceAlerts.service.js")
+		.then(m => {
+			if (drop) return m.notifyPriceDrop(doc, drop.from);
+			return m.notifyBackInStock(doc);
+		})
+		.catch(err => console.error("[price-alerts]", err?.message || err));
+});
 
 // Helper function to validate the number of images
 function arrayLimit(val: IProductImage[]) {

@@ -37,6 +37,7 @@ export async function importAffiliateProducts({
 				externalId: item.ebayItemId,
 				name: item.title,
 				price: item.price,
+				compareAtPrice: item.compareAtPrice,
 				images: item.imageUrl ? [item.imageUrl] : [],
 				affiliateUrl: item.itemWebUrl,
 				category: "", // placed by mapToShopCategory from the title
@@ -89,6 +90,7 @@ export async function importAffiliateProducts({
 		const payload = {
 			name: item.name,
 			price,
+			compareAtPrice: Number(item.compareAtPrice) > price ? Number(item.compareAtPrice) : undefined,
 			charityProfit: Math.round(price * CHARITY_SHARE_RATE * 100) / 100,
 			// mapped into the shop taxonomy so it shows on category pages
 			category: placed?.category || "affiliate",

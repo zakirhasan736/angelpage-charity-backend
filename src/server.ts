@@ -82,6 +82,7 @@ import errorHandler from './middlewares/error.middleware';
 import productsRoutes from './api/products/products.routes.js';
 import { initSocket, getIO } from './config/socket';
 import { startEscrowAutoReleaseJob } from './services/escrowAutoRelease.service.js';
+import { startCampaignJob } from './services/campaigns.service.js';
 import { startWorkers } from './workers/index.js';
 import {
 	apiRateLimiter,
@@ -210,5 +211,6 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`✅ Server running on http://localhost:${PORT}`);
   startEscrowAutoReleaseJob();
+  startCampaignJob();
   startWorkers().catch((err) => console.error('[workers] failed to start:', err));
 });

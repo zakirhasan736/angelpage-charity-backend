@@ -60,3 +60,15 @@ export const writeRateLimiter = rateLimit({
 		message: "Too many write requests. Please slow down.",
 	},
 });
+
+// Shopping assistant: each message costs two model calls, so cap per visitor.
+export const assistantRateLimiter = rateLimit({
+	windowMs: 60 * 1000,
+	max: parsePositiveInt(process.env.RATE_LIMIT_ASSISTANT_MAX, 12),
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: {
+		success: false,
+		message: "You're sending messages quickly. Wait a moment and try again.",
+	},
+});
