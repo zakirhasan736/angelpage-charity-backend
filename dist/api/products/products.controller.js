@@ -675,6 +675,11 @@ const editProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         // checkout mode, money and counters are never taken from the client.
         const rest = Object.fromEntries(Object.entries(body).filter(([key]) => !sellingMode_js_1.PROTECTED_PRODUCT_FIELDS.includes(key) && !key.startsWith("$")));
         Object.assign(product, rest);
+        // members can change which charity their listing supports (for charity
+        // accounts `charity` is the owner, so it stays fixed)
+        if (!isCharity && body.charity && mongoose_1.default.Types.ObjectId.isValid(String(body.charity))) {
+            product.charity = body.charity;
+        }
         if (requestedStatus === "DRAFT" && product.status !== "SOLD") {
             product.status = "DRAFT";
         }
