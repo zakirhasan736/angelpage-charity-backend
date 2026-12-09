@@ -58,6 +58,17 @@ export function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products
 				"";
 
 			if (!title || !price || Number.isNaN(price)) return null;
+			// the store's "was" / list price, when the feed has one (shown as a deal)
+			const wasRaw =
+				getByPath(item, defaults.compareAtPrice || "compareAtPrice") ??
+				item.compare_at_price ??
+				item.variants?.[0]?.compare_at_price ??
+				item.regular_price ??
+				item.original_price ??
+				item.list_price ??
+				item.was_price ??
+				item.marketingPrice?.originalPrice?.value;
+			const was = parseFloat(String(wasRaw ?? "").replace(/[^\d.]/g, ""));
 			const link = cleanPublicUrl(url);
 			if (!link) return null; // without a working partner link it can't be bought
 			const img = cleanPublicUrl(image);
@@ -66,6 +77,7 @@ export function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products
 				externalId: String(id || title),
 				name: String(title).slice(0, 200),
 				price,
+				compareAtPrice: was > price ? was : undefined,
 				images: img ? [img] : [],
 				additionalInfo: String(description).replace(/<[^>]+>/g, " ").slice(0, 500),
 				affiliateUrl: link,

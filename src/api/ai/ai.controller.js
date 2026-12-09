@@ -9,6 +9,8 @@ import {
 	enrichSpreadsheetRows,
 	aiPublicStatus,
 } from "../../services/openai.service.js";
+import { shopAssistant, STARTERS } from "../../services/shopAssistant.service.js";
+import { isAiConfigured } from "../../services/openai.service.js";
 
 export const aiStatus = (req, res) => {
 	res.json(aiPublicStatus());
@@ -112,5 +114,23 @@ export const searchByImageHandler = async (req, res) => {
 	} catch (err) {
 		console.error("searchByImage:", err.message);
 		res.status(500).json({ error: err.message || "Image search failed." });
+	}
+};
+
+
+/** GET /ai/shop-assistant: starter prompts and whether the AI is switched on. */
+export const shopAssistantStarters = (_req, res) => {
+	res.json({ enabled: true, ai: isAiConfigured(), starters: STARTERS });
+};
+
+/** POST /ai/shop-assistant { messages: [{role, content}], context: { page, productId, cart, market } } */
+export const shopAssistantHandler = async (req, res) => {
+	try {
+		const { messages, context } = req.body || {};
+		const result = await shopAssistant({ messages, context: context && typeof context === "object" ? context : {} });
+		res.json({ success: true, ...result });
+	} catch (err) {
+		console.error("shopAssistant:", err.message);
+		res.status(500).json({ error: "The assistant is having trouble right now. Please try again." });
 	}
 };

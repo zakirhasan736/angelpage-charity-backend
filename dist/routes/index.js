@@ -27,6 +27,8 @@ const ai_routes_js_1 = __importDefault(require("../api/ai/ai.routes.js"));
 const gallery_routes_js_1 = __importDefault(require("../api/gallery/gallery.routes.js"));
 const socialConnect_routes_js_1 = __importDefault(require("../api/socialConnect/socialConnect.routes.js"));
 const categories_routes_js_1 = __importDefault(require("../api/categories/categories.routes.js"));
+const alerts_routes_js_1 = __importDefault(require("../api/alerts/alerts.routes.js"));
+const campaigns_routes_js_1 = __importDefault(require("../api/campaigns/campaigns.routes.js"));
 const router = (0, express_1.Router)();
 router.get("/health", (req, res) => {
     res.status(200).json({ message: "Server is running" });
@@ -54,4 +56,6 @@ router.use("/social", socialPosts_routes_js_1.default);
 router.use("/ai", ai_routes_js_1.default);
 router.use("/gallery", gallery_routes_js_1.default);
 router.use("/social-connect", socialConnect_routes_js_1.default);
+router.use("/alerts", alerts_routes_js_1.default);
+router.use("/campaigns", campaigns_routes_js_1.default);
 exports.default = router;

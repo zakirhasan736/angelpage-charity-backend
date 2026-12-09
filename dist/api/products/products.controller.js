@@ -56,7 +56,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.goToAffiliate = exports.trackAffiliateClick = exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getProductSitemap = exports.getAllProducts = exports.createProduct = void 0;
+exports.goToAffiliate = exports.trackAffiliateClick = exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getProductSitemap = exports.getOriginCounts = exports.getAllProducts = exports.createProduct = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const affiliateUrl_js_1 = require("../../utils/affiliateUrl.js");
 // import { Request, Response } from "express";
@@ -74,6 +74,8 @@ const cloudinary_1 = __importDefault(require("../../config/cloudinary"));
 const productSlug_js_1 = require("../../utils/productSlug.js");
 const profitSplit_js_1 = require("../../utils/profitSplit.js");
 const sellingMode_js_1 = require("../../utils/sellingMode.js");
+const productSearch_service_js_1 = require("../../services/productSearch.service.js");
+const productOrigin_js_1 = require("../../utils/productOrigin.js");
 const parseSellAreas = (raw) => {
     if (!raw)
         return [];
@@ -276,41 +278,35 @@ const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
 });
 exports.createProduct = createProduct;
 // Fetch all products (public access)
+/**
+ * Public catalogue. Old callers (no params) still get every live item.
+ * Filters: ?origin=amazon,ebay,store,charity,seller,angelpage  ?deals=true
+ *   ?q=  ?category=  ?subcategory=  ?minPrice=  ?maxPrice=  ?condition=
+ *   ?sort=newest|price_asc|price_desc|deals  ?page=  ?limit=  ?promoted=true
+ * Every product carries `origin` (who sells it) and `deal` (was price, % off).
+ */
 const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { isArchived, status, promoted } = req.query;
+    const { isArchived, status, promoted, origin, deals, q, category, subcategory, minPrice, maxPrice, condition, sort, page, limit } = req.query;
+    const filtered = Boolean(origin || deals || q || category || minPrice || maxPrice || condition || sort || page || limit);
     try {
-        const query = Object.assign({}, (status ? { status } : { status: "LIVE" }));
-        if (promoted === "true") {
-            query.isPromoted = true;
-        }
-        if (isArchived !== undefined) {
-            query.isArchived = isArchived === "true"; // Handle archived filter
-        }
-        else {
-            query.isArchived = false;
-        }
-        const products = yield Product_model_1.default.find(query)
-            .populate("seller", "firstName lastName profileImage addresses charityName")
-            .populate("charity", "charityName charityID profileImage addresses")
-            .sort({ isDemo: 1, createdAt: -1 });
-        if (!products || products.length === 0) {
-            return res.status(200).json({ products: [] });
-        }
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0],
-                }, charity: {
-                    charityName: (_f = product.charity) === null || _f === void 0 ? void 0 : _f.charityName,
-                    charityID: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityID,
-                    profileImage: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.profileImage,
-                    address: (_k = (_j = product.charity) === null || _j === void 0 ? void 0 : _j.addresses) === null || _k === void 0 ? void 0 : _k[0],
-                } }));
+        const result = yield (0, productSearch_service_js_1.searchProducts)({
+            status: status || "LIVE",
+            isArchived: isArchived !== undefined ? isArchived === "true" : false,
+            promoted: promoted === "true",
+            origin,
+            deals: deals === "true",
+            q,
+            category,
+            subcategory,
+            minPrice,
+            maxPrice,
+            condition,
+            sort,
+            page,
+            limit: limit || (filtered ? 48 : 2000),
+            count: filtered,
         });
-        return res.status(200).json({ products: productsWithAddress });
+        return res.status(200).json(Object.assign({ products: result.products }, (filtered ? { total: result.total, page: result.page, limit: result.limit } : {})));
     }
     catch (error) {
         console.error("Error fetching all products:", error);
@@ -318,6 +314,22 @@ const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function*
     }
 });
 exports.getAllProducts = getAllProducts;
+/** GET /products/origins: how many live items each source has (listing filter counts). */
+const getOriginCounts = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const out = {};
+        for (const o of productOrigin_js_1.ORIGINS) {
+            const oq = yield (0, productOrigin_js_1.originQuery)(o);
+            out[o] = yield Product_model_1.default.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, oq] });
+        }
+        out.deals = yield Product_model_1.default.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, (0, productOrigin_js_1.dealQuery)()] });
+        return res.json({ counts: out });
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Failed to count sources." });
+    }
+});
+exports.getOriginCounts = getOriginCounts;
 /**
  * Lean public product URLs for the sitemap: live, not archived, in stock.
  *   ?page=&limit=            (limit ≤ 10000, default 5000)
@@ -383,20 +395,8 @@ const getProductsByCategory = (req, res) => __awaiter(void 0, void 0, void 0, fu
         if (!products || products.length === 0) {
             return res.status(404).json({ message: "No products found for this category." });
         }
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0], // Include default address
-                }, charity: {
-                    charityName: (_f = product.charity) === null || _f === void 0 ? void 0 : _f.charityName,
-                    charityID: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityID,
-                    profileImage: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.profileImage,
-                    address: (_k = (_j = product.charity) === null || _j === void 0 ? void 0 : _j.addresses) === null || _k === void 0 ? void 0 : _k[0],
-                } }));
-        });
+        const adminIds = yield (0, productOrigin_js_1.adminIdSet)();
+        const productsWithAddress = products.map(product => (0, productSearch_service_js_1.shapeProduct)(product, adminIds));
         return res.status(200).json({ products: productsWithAddress });
     }
     catch (error) {
@@ -432,20 +432,8 @@ const getCategoryProducts = (req, res) => __awaiter(void 0, void 0, void 0, func
         if (!products || products.length === 0) {
             return res.status(200).json({ products: [] });
         }
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0], // Include default address
-                }, charity: {
-                    charityName: (_f = product.charity) === null || _f === void 0 ? void 0 : _f.charityName,
-                    charityID: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityID,
-                    profileImage: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.profileImage,
-                    address: (_k = (_j = product.charity) === null || _j === void 0 ? void 0 : _j.addresses) === null || _k === void 0 ? void 0 : _k[0],
-                } }));
-        });
+        const adminIds = yield (0, productOrigin_js_1.adminIdSet)();
+        const productsWithAddress = products.map(product => (0, productSearch_service_js_1.shapeProduct)(product, adminIds));
         return res.status(200).json({ products: productsWithAddress });
     }
     catch (error) {
@@ -465,20 +453,8 @@ const getProductsByLatest = (_req, res) => __awaiter(void 0, void 0, void 0, fun
         if (!products || products.length === 0) {
             return res.status(404).json({ message: "No products found." });
         }
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0],
-                }, charity: {
-                    charityName: (_f = product.charity) === null || _f === void 0 ? void 0 : _f.charityName,
-                    charityID: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityID,
-                    profileImage: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.profileImage,
-                    address: (_k = (_j = product.charity) === null || _j === void 0 ? void 0 : _j.addresses) === null || _k === void 0 ? void 0 : _k[0],
-                } }));
-        });
+        const adminIds = yield (0, productOrigin_js_1.adminIdSet)();
+        const productsWithAddress = products.map(product => (0, productSearch_service_js_1.shapeProduct)(product, adminIds));
         return res.status(200).json({ products: productsWithAddress });
     }
     catch (error) {
@@ -498,20 +474,8 @@ const getRelatedProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
         if (!products.length) {
             return res.status(404).json({ message: 'No related products found.' });
         }
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0], // Include default address
-                }, charity: {
-                    charityName: (_f = product.charity) === null || _f === void 0 ? void 0 : _f.charityName,
-                    charityID: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityID,
-                    profileImage: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.profileImage,
-                    address: (_k = (_j = product.charity) === null || _j === void 0 ? void 0 : _j.addresses) === null || _k === void 0 ? void 0 : _k[0],
-                } }));
-        });
+        const adminIds = yield (0, productOrigin_js_1.adminIdSet)();
+        const productsWithAddress = products.map(product => (0, productSearch_service_js_1.shapeProduct)(product, adminIds));
         return res.status(200).json({ products: productsWithAddress });
     }
     catch (err) {
@@ -522,7 +486,7 @@ const getRelatedProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
 exports.getRelatedProducts = getRelatedProducts;
 // Get Product Details (Public Access)
 const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1;
     const { productId } = req.params;
     try {
         const product = yield Product_model_1.default.findOne((0, productSlug_js_1.resolveProductLookup)(productId))
@@ -563,6 +527,11 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 affiliateUrl: product.affiliateUrl || null,
                 affiliateStoreName: product.affiliateStoreName || null,
                 outboundUrl: (0, affiliateUrl_js_1.affiliateOutUrl)(product),
+                compareAtPrice: (_c = product.compareAtPrice) !== null && _c !== void 0 ? _c : null,
+                previousPrice: (_d = product.previousPrice) !== null && _d !== void 0 ? _d : null,
+                priceDroppedAt: (_e = product.priceDroppedAt) !== null && _e !== void 0 ? _e : null,
+                deal: (0, productOrigin_js_1.dealInfo)(product),
+                origin: (0, productOrigin_js_1.productOrigin)(product, { adminIds: yield (0, productOrigin_js_1.adminIdSet)(), sellerId: (0, productOrigin_js_1.rawSellerId)(product) }),
                 isPromoted: product.isPromoted || false,
                 isDemo: Boolean(product.isDemo),
                 socialPosting: product.socialPosting,
@@ -580,27 +549,27 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 stockRemaining: typeof product.stockRemaining === "number" ? product.stockRemaining : 1,
                 weight: product.weight,
                 dimensions: {
-                    height: ((_c = product.dimensions) === null || _c === void 0 ? void 0 : _c.height) || null,
-                    width: ((_d = product.dimensions) === null || _d === void 0 ? void 0 : _d.width) || null,
-                    depth: ((_e = product.dimensions) === null || _e === void 0 ? void 0 : _e.depth) || null,
+                    height: ((_f = product.dimensions) === null || _f === void 0 ? void 0 : _f.height) || null,
+                    width: ((_g = product.dimensions) === null || _g === void 0 ? void 0 : _g.width) || null,
+                    depth: ((_h = product.dimensions) === null || _h === void 0 ? void 0 : _h.depth) || null,
                 },
                 createdAt: product.createdAt,
                 charity: {
-                    id: (_f = product.charity) === null || _f === void 0 ? void 0 : _f._id,
-                    charityName: (_g = product.charity) === null || _g === void 0 ? void 0 : _g.charityName,
-                    charityID: (_h = product.charity) === null || _h === void 0 ? void 0 : _h.charityID,
-                    storefrontId: (_j = product.charity) === null || _j === void 0 ? void 0 : _j.storefrontId,
-                    profileImage: (_k = product.charity) === null || _k === void 0 ? void 0 : _k.profileImage,
-                    address: (_m = (_l = product.charity) === null || _l === void 0 ? void 0 : _l.addresses) === null || _m === void 0 ? void 0 : _m[0],
+                    id: (_j = product.charity) === null || _j === void 0 ? void 0 : _j._id,
+                    charityName: (_k = product.charity) === null || _k === void 0 ? void 0 : _k.charityName,
+                    charityID: (_l = product.charity) === null || _l === void 0 ? void 0 : _l.charityID,
+                    storefrontId: (_m = product.charity) === null || _m === void 0 ? void 0 : _m.storefrontId,
+                    profileImage: (_o = product.charity) === null || _o === void 0 ? void 0 : _o.profileImage,
+                    address: (_q = (_p = product.charity) === null || _p === void 0 ? void 0 : _p.addresses) === null || _q === void 0 ? void 0 : _q[0],
                 },
                 sellerType,
                 seller: {
-                    id: ((_o = product.seller) === null || _o === void 0 ? void 0 : _o._id) || ((_p = product.charity) === null || _p === void 0 ? void 0 : _p._id),
-                    firstName: (_q = product.seller) === null || _q === void 0 ? void 0 : _q.firstName,
-                    lastName: (_r = product.seller) === null || _r === void 0 ? void 0 : _r.lastName,
-                    charityName: (_s = product.charity) === null || _s === void 0 ? void 0 : _s.charityName,
-                    profileImage: ((_t = product.seller) === null || _t === void 0 ? void 0 : _t.profileImage) || ((_u = product.charity) === null || _u === void 0 ? void 0 : _u.profileImage),
-                    address: ((_w = (_v = product.seller) === null || _v === void 0 ? void 0 : _v.addresses) === null || _w === void 0 ? void 0 : _w[0]) || ((_y = (_x = product.charity) === null || _x === void 0 ? void 0 : _x.addresses) === null || _y === void 0 ? void 0 : _y[0]),
+                    id: ((_r = product.seller) === null || _r === void 0 ? void 0 : _r._id) || ((_s = product.charity) === null || _s === void 0 ? void 0 : _s._id),
+                    firstName: (_t = product.seller) === null || _t === void 0 ? void 0 : _t.firstName,
+                    lastName: (_u = product.seller) === null || _u === void 0 ? void 0 : _u.lastName,
+                    charityName: (_v = product.charity) === null || _v === void 0 ? void 0 : _v.charityName,
+                    profileImage: ((_w = product.seller) === null || _w === void 0 ? void 0 : _w.profileImage) || ((_x = product.charity) === null || _x === void 0 ? void 0 : _x.profileImage),
+                    address: ((_z = (_y = product.seller) === null || _y === void 0 ? void 0 : _y.addresses) === null || _z === void 0 ? void 0 : _z[0]) || ((_1 = (_0 = product.charity) === null || _0 === void 0 ? void 0 : _0.addresses) === null || _1 === void 0 ? void 0 : _1[0]),
                 },
             },
         });
@@ -631,15 +600,8 @@ const getListingProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
             .populate("seller", "firstName lastName userName profileImage  addresses")
             .populate("charity", "charityName charityID profileImage addresses")
             .sort({ createdAt: -1 });
-        const productsWithAddress = products.map(product => {
-            var _a, _b, _c, _d, _e;
-            return (Object.assign(Object.assign({}, product.toObject()), { seller: {
-                    firstName: (_a = product.seller) === null || _a === void 0 ? void 0 : _a.firstName,
-                    lastName: (_b = product.seller) === null || _b === void 0 ? void 0 : _b.lastName,
-                    profileImage: (_c = product.seller) === null || _c === void 0 ? void 0 : _c.profileImage,
-                    address: (_e = (_d = product.seller) === null || _d === void 0 ? void 0 : _d.addresses) === null || _e === void 0 ? void 0 : _e[0],
-                } }));
-        });
+        const adminIds = yield (0, productOrigin_js_1.adminIdSet)();
+        const productsWithAddress = products.map(product => (0, productSearch_service_js_1.shapeProduct)(product, adminIds));
         return res.status(200).json({ products: productsWithAddress });
     }
     catch (error) {

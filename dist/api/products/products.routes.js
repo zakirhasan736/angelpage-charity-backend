@@ -21,6 +21,7 @@ router.post("/create", (0, auth_middleware_1.authMiddleware)(), actAsCharity_mid
 ]), products_controller_1.createProduct);
 // List all products
 router.get("/all", products_controller_1.getAllProducts);
+router.get("/origins", products_controller_1.getOriginCounts);
 router.get("/sitemap", products_controller_1.getProductSitemap);
 router.get("/search-suggest", products_controller_1.searchSuggest);
 // Public endpoint to fetch category-based products

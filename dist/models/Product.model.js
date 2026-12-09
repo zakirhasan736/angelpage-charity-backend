@@ -45,6 +45,9 @@ const productSchema = new mongoose_1.Schema({
     selectedCharityId: { type: String, required: false },
     additionalInfo: { type: String, required: false },
     price: { type: Number, required: false },
+    compareAtPrice: { type: Number, min: 0 },
+    previousPrice: { type: Number, min: 0 },
+    priceDroppedAt: { type: Date, index: true },
     charityProfit: { type: Number, required: false },
     sellerSharePercent: { type: Number, default: 0, min: 0, max: 100 },
     sellerProfit: { type: Number, required: false },
@@ -140,6 +143,47 @@ const productSchema = new mongoose_1.Schema({
 productSchema.index({ status: 1, isArchived: 1, category: 1, _id: 1 });
 productSchema.index({ status: 1, isArchived: 1, createdAt: -1 });
 productSchema.index({ charity: 1, status: 1, isArchived: 1 });
+// Price drops: remember the price a document was loaded with, stamp a cut on
+// save, then tell shoppers watching the item (price alerts, favourites).
+productSchema.post("init", function (doc) {
+    doc.$locals.loadedPrice = doc.price;
+    doc.$locals.loadedStock = doc.stockRemaining;
+});
+productSchema.pre("save", function (next) {
+    var _a, _b;
+    const self = this;
+    const before = Number((_a = self.$locals) === null || _a === void 0 ? void 0 : _a.loadedPrice);
+    if (!self.isNew && self.isModified("price") && before > 0 && Number(self.price) > 0 && Number(self.price) < before) {
+        self.previousPrice = before;
+        self.priceDroppedAt = new Date();
+        self.$locals.priceDrop = { from: before, to: Number(self.price) };
+    }
+    const stockBefore = Number((_b = self.$locals) === null || _b === void 0 ? void 0 : _b.loadedStock);
+    if (!self.isNew && self.isModified("stockRemaining") && stockBefore <= 0 && Number(self.stockRemaining) > 0) {
+        self.$locals.backInStock = true;
+    }
+    next();
+});
+productSchema.post("save", function (doc) {
+    var _a, _b;
+    const drop = (_a = doc.$locals) === null || _a === void 0 ? void 0 : _a.priceDrop;
+    const restock = (_b = doc.$locals) === null || _b === void 0 ? void 0 : _b.backInStock;
+    doc.$locals.loadedPrice = doc.price;
+    doc.$locals.loadedStock = doc.stockRemaining;
+    if (!drop && !restock)
+        return;
+    doc.$locals.priceDrop = null;
+    doc.$locals.backInStock = false;
+    if (doc.status !== "LIVE" || doc.isArchived || doc.isDemo)
+        return;
+    // lazy import: the alerts service imports this model
+    Promise.resolve().then(() => __importStar(require("../services/priceAlerts.service.js"))).then(m => {
+        if (drop)
+            return m.notifyPriceDrop(doc, drop.from);
+        return m.notifyBackInStock(doc);
+    })
+        .catch(err => console.error("[price-alerts]", (err === null || err === void 0 ? void 0 : err.message) || err));
+});
 // Helper function to validate the number of images
 function arrayLimit(val) {
     return val.length <= 10;

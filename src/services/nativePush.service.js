@@ -219,4 +219,7 @@ export const titleForType = type =>
 		ESCROW_HOLD: "Payment held safely",
 		ESCROW_RELEASED: "Funds released",
 		PAYMENT_RELEASE: "Payout sent",
+		PRICE_DROP: "Price drop",
+		BACK_IN_STOCK: "Back in stock",
+		DEAL_ALERT: "New deals",
 	})[type] || "Angelpage";

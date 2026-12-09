@@ -9,6 +9,7 @@ import {
 	deleteProduct,
 	getCategoryProducts,
 	getAllProducts,
+	getOriginCounts,
 	getProductSitemap,
 	getProductDetails,
 	getProductsByCategory,
@@ -63,6 +64,7 @@ router.post(
 
 // List all products
 router.get("/all", getAllProducts);
+router.get("/origins", getOriginCounts);
 router.get("/sitemap", getProductSitemap);
 router.get("/search-suggest", searchSuggest);
 

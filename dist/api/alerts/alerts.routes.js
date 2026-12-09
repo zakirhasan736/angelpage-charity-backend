@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../../middlewares/auth.middleware");
+const alerts_controller_js_1 = require("./alerts.controller.js");
+const router = (0, express_1.Router)();
+router.get("/", (0, auth_middleware_1.authMiddleware)(), alerts_controller_js_1.listMyAlerts);
+router.post("/", (0, auth_middleware_1.authMiddleware)(), alerts_controller_js_1.createProductAlert);
+router.put("/deals", (0, auth_middleware_1.authMiddleware)(), alerts_controller_js_1.setDealAlerts);
+router.get("/product/:productId", (0, auth_middleware_1.authMiddleware)(), alerts_controller_js_1.getProductAlert);
+router.delete("/product/:productId", (0, auth_middleware_1.authMiddleware)(), alerts_controller_js_1.deleteProductAlert);
+exports.default = router;

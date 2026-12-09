@@ -1,7 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import { authMiddleware } from "../../middlewares/auth.middleware";
-import { apiRateLimiter } from "../../middlewares/rateLimit.middleware.js";
+import { apiRateLimiter, assistantRateLimiter } from "../../middlewares/rateLimit.middleware.js";
 import {
 	aiStatus,
 	analyzeImage,
@@ -12,6 +12,8 @@ import {
 	searchByImageHandler,
 	generateProductImagesHandler,
 	enrichSpreadsheetHandler,
+	shopAssistantHandler,
+	shopAssistantStarters,
 } from "./ai.controller.js";
 
 const router = Router();
@@ -59,6 +61,10 @@ router.post(
 );
 
 router.post("/smart-search", apiRateLimiter, smartSearchHandler);
+
+// shopping assistant: public (signed-out shoppers too), its own rate limit
+router.get("/shop-assistant", shopAssistantStarters);
+router.post("/shop-assistant", assistantRateLimiter, shopAssistantHandler);
 
 router.post(
 	"/search-by-image",

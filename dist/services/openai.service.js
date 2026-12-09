@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.aiPublicStatus = exports.isAiConfigured = exports.enrichSpreadsheetRows = exports.generateBrandedProductImages = exports.searchProductsByImage = exports.smartProductSearch = exports.suggestEvent = exports.enhanceBlogSeo = exports.enhanceListing = exports.analyzeProductImage = void 0;
+exports.aiPublicStatus = exports.isAiConfigured = exports.enrichSpreadsheetRows = exports.generateBrandedProductImages = exports.searchProductsByImage = exports.smartProductSearch = exports.suggestEvent = exports.enhanceBlogSeo = exports.enhanceListing = exports.analyzeProductImage = exports.callChat = void 0;
 const Product_model_1 = __importDefault(require("../models/Product.model"));
 const cloudinary_1 = __importDefault(require("../config/cloudinary"));
 const productCategories_js_1 = require("../constants/productCategories.js");
@@ -139,6 +139,7 @@ const callChat = (_a) => __awaiter(void 0, [_a], void 0, function* ({ prompt, im
     }
     throw lastError || new Error("AI service temporarily unavailable.");
 });
+exports.callChat = callChat;
 const withSizeNotes = (result) => {
     if (!result || typeof result !== "object")
         return result;
@@ -168,7 +169,7 @@ const listingJsonShape = `{
   "searchKeywords": ["5-8 search terms buyers might use"]
 }`;
 const analyzeProductImage = (imageBuffer, mimeType) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield callChat({
+    const result = yield (0, exports.callChat)({
         prompt: `You are a marketplace listing assistant for Angelpage, a charity-linked resale shop in the USA, Canada, and the UK.
 Analyze this product image and return JSON only:
 ${listingJsonShape}
@@ -181,7 +182,7 @@ ${categoryListText()}`,
 });
 exports.analyzeProductImage = analyzeProductImage;
 const enhanceListing = (fields) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield callChat({
+    const result = yield (0, exports.callChat)({
         prompt: `Improve this Angelpage charity resale listing. Return JSON only:
 {
   "suggestedTitle": "clear title max 80 chars",
@@ -206,7 +207,7 @@ ${JSON.stringify(fields, null, 2)}`,
 });
 exports.enhanceListing = enhanceListing;
 const enhanceBlogSeo = (fields) => __awaiter(void 0, void 0, void 0, function* () {
-    return callChat({
+    return (0, exports.callChat)({
         prompt: `You are an SEO copywriter for Angelpage, a charity-linked marketplace blog.
 Return JSON only:
 {
@@ -226,7 +227,7 @@ ${JSON.stringify(fields, null, 2)}`,
 });
 exports.enhanceBlogSeo = enhanceBlogSeo;
 const suggestEvent = (fields) => __awaiter(void 0, void 0, void 0, function* () {
-    return callChat({
+    return (0, exports.callChat)({
         prompt: `You are a community events copywriter for Angelpage.
 Return JSON only:
 {
@@ -257,7 +258,7 @@ const buildProductSearchQuery = (terms) => {
     return { status: "LIVE", $or: orClauses };
 };
 const smartProductSearch = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    const expansion = yield callChat({
+    const expansion = yield (0, exports.callChat)({
         prompt: `Expand this product search query for a charity resale marketplace.
 Return JSON only: { "searchTerms": ["original query plus synonyms, brands, categories, typo fixes, max 10 terms"], "intent": "brief intent" }
 Query: "${query}"`,
@@ -422,7 +423,7 @@ const enrichSpreadsheetRows = (rows) => __awaiter(void 0, void 0, void 0, functi
         additionalInfo: row.additionalInfo || row.description || "",
         price: row.price,
     }));
-    const result = yield callChat({
+    const result = yield (0, exports.callChat)({
         prompt: `Fill missing marketplace copy for these Angelpage charity resale rows.
 Return JSON only: { "rows": [ { "index": 0, "name": "", "size": "", "additionalInfo": "", "category": "", "subcategory": "" } ] }
 Rules:

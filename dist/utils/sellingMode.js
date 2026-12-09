@@ -41,4 +41,6 @@ exports.PROTECTED_PRODUCT_FIELDS = [
     "affiliateUrl", "affiliateStoreName", "affiliatePartnerId", "affiliateClicks", "ebayItemId",
     "ebayAffiliateUrl", "charityProfit", "sellerProfit", "slug", "stockRemaining", "isPromoted",
     "promotedUntil", "createdAt", "updatedAt", "reviewedBy", "reviewNote",
+    // deal fields: only feeds and the price-drop hook set these, so a seller can't invent a "was" price
+    "compareAtPrice", "previousPrice", "priceDroppedAt",
 ];

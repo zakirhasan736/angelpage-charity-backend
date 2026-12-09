@@ -46,6 +46,7 @@ function importAffiliateProducts(_a) {
                     externalId: item.ebayItemId,
                     name: item.title,
                     price: item.price,
+                    compareAtPrice: item.compareAtPrice,
                     images: item.imageUrl ? [item.imageUrl] : [],
                     affiliateUrl: item.itemWebUrl,
                     category: "", // placed by mapToShopCategory from the title
@@ -85,6 +86,7 @@ function importAffiliateProducts(_a) {
             const payload = {
                 name: item.name,
                 price,
+                compareAtPrice: Number(item.compareAtPrice) > price ? Number(item.compareAtPrice) : undefined,
                 charityProfit: Math.round(price * platformPolicy_js_1.CHARITY_SHARE_RATE * 100) / 100,
                 // mapped into the shop taxonomy so it shows on category pages
                 category: (placed === null || placed === void 0 ? void 0 : placed.category) || "affiliate",
