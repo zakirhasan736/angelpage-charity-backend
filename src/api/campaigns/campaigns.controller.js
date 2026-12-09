@@ -76,8 +76,8 @@ const clean = body => {
 	return out;
 };
 
-export const adminList = async (_req, res) => {
-	await ensureCampaignSeed();
+export const adminList = async (req, res) => {
+	await ensureCampaignSeed({ force: req.query.refresh === "1" });
 	const campaigns = await Campaign.find({}).sort({ startsAt: 1 }).lean();
 	res.json({ campaigns });
 };

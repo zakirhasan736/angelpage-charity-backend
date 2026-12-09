@@ -123,6 +123,7 @@ function comparisonOf(anchor, alts) {
 		name: p.name,
 		image: p.images?.[0]?.url || null,
 		price: Number(p.price) || 0,
+		currency: p.currency || "USD",
 		wasPrice: p.deal?.wasPrice || null,
 		percentOff: p.deal?.percentOff || 0,
 		condition: p.condition || "",

@@ -61,11 +61,11 @@ export const suggestEventHandler = async (req, res) => {
 
 export const smartSearchHandler = async (req, res) => {
 	try {
-		const { query } = req.body || {};
+		const { query, market } = req.body || {};
 		if (!query || typeof query !== "string" || query.trim().length < 2) {
 			return res.status(400).json({ error: "Query must be at least 2 characters." });
 		}
-		const result = await smartProductSearch(query.trim());
+		const result = await smartProductSearch(query.trim(), market);
 		res.json({ success: true, ...result });
 	} catch (err) {
 		console.error("smartSearch:", err.message);
