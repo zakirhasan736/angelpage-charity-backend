@@ -44,6 +44,7 @@ export interface IProduct extends Document {
 	ebayAffiliateUrl?: string;
 	affiliateUrl?: string;
 	affiliatePartnerId?: string;
+	affiliateStoreName?: string;
 	affiliateClicks?: number;
 	shopifyProductId?: string;
 	wooCommerceProductId?: string;
@@ -126,6 +127,8 @@ const productSchema = new Schema<IProduct>(
 		ebayAffiliateUrl: { type: String },
 		affiliateUrl: { type: String },
 		affiliatePartnerId: { type: String },
+		// shown on the Buy button for seller "link" listings: "Buy on <store>"
+		affiliateStoreName: { type: String, trim: true, maxlength: 60 },
 		affiliateClicks: { type: Number, default: 0 },
 		shopifyProductId: { type: String },
 		wooCommerceProductId: { type: String },

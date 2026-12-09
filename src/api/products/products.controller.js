@@ -20,6 +20,7 @@ import {
 	resolveProductLookup,
 } from "../../utils/productSlug.js";
 import { calculateProfitSplit } from "../../utils/profitSplit.js";
+import { parseSellingMode, sellingModeFields, PROTECTED_PRODUCT_FIELDS } from "../../utils/sellingMode.js";
 
 const parseSellAreas = (raw) => {
 	if (!raw) return [];
@@ -70,15 +71,23 @@ export const createProduct = async (req, res) => {
 		sellerSharePercent,
 		fulfillmentType,
 		sellAreas,
+		sellingMode,
+		affiliateUrl,
+		storeName,
 	} = req.body;
 
 	const { userId, role } = req.user;
+	const isLink = parseSellingMode(sellingMode) === "link";
+	const modeFields = sellingModeFields({ sellingMode, affiliateUrl, storeName });
 
 	try {
 		if (!name || !price || !category) {
 			return res
 				.status(400)
 				.json({ message: "Name, price, and category are required." });
+		}
+		if (modeFields.error && status !== "DRAFT") {
+			return res.status(400).json({ message: modeFields.error });
 		}
 		// Parse dimensions if it's a string
 		let parsedDimensions = null;
@@ -151,7 +160,8 @@ export const createProduct = async (req, res) => {
 		// Determine the charity association based on the role
 		let charityId = null;
 		if (role === "USER") {
-			if (!charity && status !== "DRAFT") {
+			// link listings are sold on the seller's own store: a charity is optional
+			if (!charity && status !== "DRAFT" && !isLink) {
 				return res
 					.status(400)
 					.json({ message: "Charity is required for USER role." });
@@ -180,13 +190,14 @@ export const createProduct = async (req, res) => {
 		const resolvedFulfillment = parseFulfillmentType(fulfillmentType);
 		const resolvedAreas = parseSellAreas(sellAreas);
 
-		if (resolvedFulfillment === "local_only" && resolvedAreas.length === 0) {
+		if (!isLink && resolvedFulfillment === "local_only" && resolvedAreas.length === 0) {
 			return res.status(400).json({
 				message: "Add at least one area for local-only listings.",
 			});
 		}
 
 		if (
+			!isLink &&
 			resolvedFulfillment === "uk_shipping" &&
 			finalStatus !== "DRAFT" &&
 			(!weight || !parsedDimensions?.height || !parsedDimensions?.width)
@@ -229,6 +240,10 @@ export const createProduct = async (req, res) => {
 			isArchived: false,
 			socialPosting: parseSocialPostingInput(socialPosting),
 			crossPost: parseCrossPost(crossPost, PRODUCT_TARGETS),
+			source: "angelpage",
+			...(modeFields.error ? { checkoutMode: "stripe" } : modeFields),
+			// no money passes through Angelpage for a link listing, so no charity split
+			...(isLink ? { charityProfit: 0, sellerProfit: 0 } : {}),
 		});
 
 		const savedProduct = await newProduct.save();
@@ -603,6 +618,7 @@ export const getProductDetails = async (req, res) => {
 				ebayItemId: product.ebayItemId,
 				ebayAffiliateUrl: product.ebayAffiliateUrl || (product.ebayItemId ? affiliateOutUrl(product) : null),
 				affiliateUrl: product.affiliateUrl || null,
+				affiliateStoreName: product.affiliateStoreName || null,
 				outboundUrl: affiliateOutUrl(product),
 				isPromoted: product.isPromoted || false,
 				isDemo: Boolean(product.isDemo),
@@ -723,9 +739,42 @@ export const editProduct = async (req, res) => {
 			return res.status(400).json({ message: "Cannot edit archived products" });
 		}
 
-		const { socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas, ...rest } =
-			req.body;
+		const {
+			socialPosting,
+			crossPost,
+			sellerSharePercent,
+			fulfillmentType,
+			sellAreas,
+			sellingMode,
+			affiliateUrl,
+			storeName,
+			status: requestedStatus,
+			...body
+		} = req.body;
+		// Only listing content is editable here: ownership, review status,
+		// checkout mode, money and counters are never taken from the client.
+		const rest = Object.fromEntries(
+			Object.entries(body).filter(([key]) => !PROTECTED_PRODUCT_FIELDS.includes(key) && !key.startsWith("$")),
+		);
 		Object.assign(product, rest);
+		// members can change which charity their listing supports (for charity
+		// accounts `charity` is the owner, so it stays fixed)
+		if (!isCharity && body.charity && mongoose.Types.ObjectId.isValid(String(body.charity))) {
+			product.charity = body.charity;
+		}
+		if (requestedStatus === "DRAFT" && product.status !== "SOLD") {
+			product.status = "DRAFT";
+		} else if (requestedStatus === "LIVE" && product.status !== "LIVE") {
+			product.status = "PENDING_REVIEW";
+		}
+		const editingMode = sellingMode !== undefined;
+		if (editingMode && !product.ebayItemId && (!product.source || product.source === "angelpage")) {
+			const modeFields = sellingModeFields({ sellingMode, affiliateUrl, storeName });
+			if (modeFields.error) return res.status(400).json({ message: modeFields.error });
+			product.checkoutMode = modeFields.checkoutMode;
+			product.affiliateUrl = modeFields.affiliateUrl;
+			product.affiliateStoreName = modeFields.affiliateStoreName;
+		}
 		if (sellerSharePercent !== undefined) {
 			product.sellerSharePercent = Math.min(
 				100,
@@ -738,7 +787,10 @@ export const editProduct = async (req, res) => {
 		if (sellAreas !== undefined) {
 			product.sellAreas = parseSellAreas(sellAreas);
 		}
-		if (product.price != null) {
+		if (product.checkoutMode === "affiliate_redirect") {
+			product.charityProfit = 0;
+			product.sellerProfit = 0;
+		} else if (product.price != null) {
 			const split = calculateProfitSplit(
 				product.price,
 				product.sellerSharePercent ?? 0,

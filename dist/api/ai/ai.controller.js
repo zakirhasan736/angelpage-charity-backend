@@ -9,14 +9,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.searchByImageHandler = exports.smartSearchHandler = exports.suggestEventHandler = exports.enhanceBlogHandler = exports.enhanceListingHandler = exports.analyzeImage = exports.aiStatus = void 0;
-const gemini_service_js_1 = require("../../services/gemini.service.js");
+exports.searchByImageHandler = exports.enrichSpreadsheetHandler = exports.generateProductImagesHandler = exports.smartSearchHandler = exports.suggestEventHandler = exports.enhanceBlogHandler = exports.enhanceListingHandler = exports.analyzeImage = exports.aiStatus = void 0;
+const openai_service_js_1 = require("../../services/openai.service.js");
 const aiStatus = (req, res) => {
-    res.json({
-        enabled: (0, gemini_service_js_1.isGeminiConfigured)(),
-        model: process.env.GEMINI_MODEL || "gemini-2.0-flash-lite",
-        fallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-2.0-flash-lite",
-    });
+    res.json((0, openai_service_js_1.aiPublicStatus)());
 };
 exports.aiStatus = aiStatus;
 const analyzeImage = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -25,7 +21,7 @@ const analyzeImage = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         if (!((_a = req.file) === null || _a === void 0 ? void 0 : _a.buffer)) {
             return res.status(400).json({ error: "Image file is required." });
         }
-        const result = yield (0, gemini_service_js_1.analyzeProductImage)(req.file.buffer, req.file.mimetype);
+        const result = yield (0, openai_service_js_1.analyzeProductImage)(req.file.buffer, req.file.mimetype);
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {
@@ -36,7 +32,7 @@ const analyzeImage = (req, res) => __awaiter(void 0, void 0, void 0, function* (
 exports.analyzeImage = analyzeImage;
 const enhanceListingHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const result = yield (0, gemini_service_js_1.enhanceListing)(req.body || {});
+        const result = yield (0, openai_service_js_1.enhanceListing)(req.body || {});
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {
@@ -47,7 +43,7 @@ const enhanceListingHandler = (req, res) => __awaiter(void 0, void 0, void 0, fu
 exports.enhanceListingHandler = enhanceListingHandler;
 const enhanceBlogHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const result = yield (0, gemini_service_js_1.enhanceBlogSeo)(req.body || {});
+        const result = yield (0, openai_service_js_1.enhanceBlogSeo)(req.body || {});
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {
@@ -58,7 +54,7 @@ const enhanceBlogHandler = (req, res) => __awaiter(void 0, void 0, void 0, funct
 exports.enhanceBlogHandler = enhanceBlogHandler;
 const suggestEventHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const result = yield (0, gemini_service_js_1.suggestEvent)(req.body || {});
+        const result = yield (0, openai_service_js_1.suggestEvent)(req.body || {});
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {
@@ -73,7 +69,7 @@ const smartSearchHandler = (req, res) => __awaiter(void 0, void 0, void 0, funct
         if (!query || typeof query !== "string" || query.trim().length < 2) {
             return res.status(400).json({ error: "Query must be at least 2 characters." });
         }
-        const result = yield (0, gemini_service_js_1.smartProductSearch)(query.trim());
+        const result = yield (0, openai_service_js_1.smartProductSearch)(query.trim());
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {
@@ -82,13 +78,48 @@ const smartSearchHandler = (req, res) => __awaiter(void 0, void 0, void 0, funct
     }
 });
 exports.smartSearchHandler = smartSearchHandler;
+const generateProductImagesHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c, _d, _e, _f;
+    try {
+        const hint = String(((_a = req.body) === null || _a === void 0 ? void 0 : _a.hint) || ((_b = req.body) === null || _b === void 0 ? void 0 : _b.title) || "").trim();
+        const result = yield (0, openai_service_js_1.generateBrandedProductImages)({
+            imageBuffer: (_c = req.file) === null || _c === void 0 ? void 0 : _c.buffer,
+            mimeType: (_d = req.file) === null || _d === void 0 ? void 0 : _d.mimetype,
+            hint,
+            title: ((_e = req.body) === null || _e === void 0 ? void 0 : _e.title) || "",
+            brand: ((_f = req.body) === null || _f === void 0 ? void 0 : _f.brand) || "",
+        });
+        res.json(Object.assign({ success: true }, result));
+    }
+    catch (err) {
+        console.error("generateProductImages:", err.message);
+        res.status(500).json({ error: err.message || "Product image generation failed." });
+    }
+});
+exports.generateProductImagesHandler = generateProductImagesHandler;
+const enrichSpreadsheetHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    try {
+        const rows = (_a = req.body) === null || _a === void 0 ? void 0 : _a.rows;
+        if (!Array.isArray(rows) || rows.length === 0) {
+            return res.status(400).json({ error: "A rows array is required." });
+        }
+        const result = yield (0, openai_service_js_1.enrichSpreadsheetRows)(rows);
+        res.json(Object.assign({ success: true }, result));
+    }
+    catch (err) {
+        console.error("enrichSpreadsheet:", err.message);
+        res.status(500).json({ error: err.message || "Spreadsheet assist failed." });
+    }
+});
+exports.enrichSpreadsheetHandler = enrichSpreadsheetHandler;
 const searchByImageHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
         if (!((_a = req.file) === null || _a === void 0 ? void 0 : _a.buffer)) {
             return res.status(400).json({ error: "Image file is required." });
         }
-        const result = yield (0, gemini_service_js_1.searchProductsByImage)(req.file.buffer, req.file.mimetype);
+        const result = yield (0, openai_service_js_1.searchProductsByImage)(req.file.buffer, req.file.mimetype);
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {

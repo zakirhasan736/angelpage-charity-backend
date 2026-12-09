@@ -73,6 +73,7 @@ const notifyCharity_1 = require("../../utils/notifyCharity");
 const cloudinary_1 = __importDefault(require("../../config/cloudinary"));
 const productSlug_js_1 = require("../../utils/productSlug.js");
 const profitSplit_js_1 = require("../../utils/profitSplit.js");
+const sellingMode_js_1 = require("../../utils/sellingMode.js");
 const parseSellAreas = (raw) => {
     if (!raw)
         return [];
@@ -100,14 +101,19 @@ const parseFulfillmentType = (value) => {
 };
 // Create a new product
 const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
-    const { name, price, charityProfit, category, charity, additionalInfo, subcategory, condition, brand, material, color, size, weight, dimensions, selectedCharityName, selectedCharityId, status, quantity, socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas, } = req.body;
+    var _a, _b, _c;
+    const { name, price, charityProfit, category, charity, additionalInfo, subcategory, condition, brand, material, color, size, weight, dimensions, selectedCharityName, selectedCharityId, status, quantity, socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas, sellingMode, affiliateUrl, storeName, } = req.body;
     const { userId, role } = req.user;
+    const isLink = (0, sellingMode_js_1.parseSellingMode)(sellingMode) === "link";
+    const modeFields = (0, sellingMode_js_1.sellingModeFields)({ sellingMode, affiliateUrl, storeName });
     try {
         if (!name || !price || !category) {
             return res
                 .status(400)
                 .json({ message: "Name, price, and category are required." });
+        }
+        if (modeFields.error && status !== "DRAFT") {
+            return res.status(400).json({ message: modeFields.error });
         }
         // Parse dimensions if it's a string
         let parsedDimensions = null;
@@ -155,10 +161,31 @@ const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
             });
             videos.push({ url: result.secure_url, altText: name || "" });
         }
+        // Branded catalogue photos are already on Cloudinary. Accept only those URLs.
+        if ((_c = req.body) === null || _c === void 0 ? void 0 : _c.imageUrls) {
+            let remote = req.body.imageUrls;
+            if (typeof remote === "string") {
+                try {
+                    remote = JSON.parse(remote);
+                }
+                catch (_d) {
+                    remote = [];
+                }
+            }
+            if (Array.isArray(remote)) {
+                for (const url of remote) {
+                    if (typeof url === "string" &&
+                        url.startsWith("https://res.cloudinary.com/")) {
+                        images.push({ url, altText: name || "" });
+                    }
+                }
+            }
+        }
         // Determine the charity association based on the role
         let charityId = null;
         if (role === "USER") {
-            if (!charity && status !== "DRAFT") {
+            // link listings are sold on the seller's own store: a charity is optional
+            if (!charity && status !== "DRAFT" && !isLink) {
                 return res
                     .status(400)
                     .json({ message: "Charity is required for USER role." });
@@ -180,12 +207,13 @@ const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
         const split = (0, profitSplit_js_1.calculateProfitSplit)(numericPrice, sharePct);
         const resolvedFulfillment = parseFulfillmentType(fulfillmentType);
         const resolvedAreas = parseSellAreas(sellAreas);
-        if (resolvedFulfillment === "local_only" && resolvedAreas.length === 0) {
+        if (!isLink && resolvedFulfillment === "local_only" && resolvedAreas.length === 0) {
             return res.status(400).json({
                 message: "Add at least one area for local-only listings.",
             });
         }
-        if (resolvedFulfillment === "uk_shipping" &&
+        if (!isLink &&
+            resolvedFulfillment === "uk_shipping" &&
             finalStatus !== "DRAFT" &&
             (!weight || !(parsedDimensions === null || parsedDimensions === void 0 ? void 0 : parsedDimensions.height) || !(parsedDimensions === null || parsedDimensions === void 0 ? void 0 : parsedDimensions.width))) {
             return res.status(400).json({
@@ -193,38 +221,18 @@ const createProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* 
             });
         }
         // Create a new product
-        const newProduct = new Product_model_1.default({
-            name,
+        const newProduct = new Product_model_1.default(Object.assign(Object.assign({ name,
             slug,
-            price,
-            charityProfit: split.charityProfit,
-            sellerSharePercent: sharePct,
-            sellerProfit: split.sellerProfit,
-            fulfillmentType: resolvedFulfillment,
-            sellAreas: resolvedAreas,
-            category,
-            charity: charityId,
-            additionalInfo,
+            price, charityProfit: split.charityProfit, sellerSharePercent: sharePct, sellerProfit: split.sellerProfit, fulfillmentType: resolvedFulfillment, sellAreas: resolvedAreas, category, charity: charityId, additionalInfo,
             subcategory,
             condition,
             brand,
             material,
             color,
             size,
-            weight,
-            dimensions: parsedDimensions,
-            selectedCharityName,
-            selectedCharityId,
-            seller: userId,
-            images,
-            videos,
-            quantity: parsedQuantity,
-            stockRemaining: parsedQuantity,
-            status: finalStatus,
-            isArchived: false,
-            socialPosting: (0, socialPosting_service_js_1.parseSocialPostingInput)(socialPosting),
-            crossPost: (0, creatorSocialPost_service_js_1.parseCrossPost)(crossPost, creatorSocialPost_service_js_1.PRODUCT_TARGETS),
-        });
+            weight, dimensions: parsedDimensions, selectedCharityName,
+            selectedCharityId, seller: userId, images,
+            videos, quantity: parsedQuantity, stockRemaining: parsedQuantity, status: finalStatus, isArchived: false, socialPosting: (0, socialPosting_service_js_1.parseSocialPostingInput)(socialPosting), crossPost: (0, creatorSocialPost_service_js_1.parseCrossPost)(crossPost, creatorSocialPost_service_js_1.PRODUCT_TARGETS), source: "angelpage" }, (modeFields.error ? { checkoutMode: "stripe" } : modeFields)), (isLink ? { charityProfit: 0, sellerProfit: 0 } : {})));
         const savedProduct = yield newProduct.save();
         if (finalStatus === "LIVE") {
             (0, creatorSocialPost_service_js_1.queueCreatorSocialPost)("product", savedProduct._id).catch((err) => console.error("Creator social queue failed:", err));
@@ -553,6 +561,7 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 ebayItemId: product.ebayItemId,
                 ebayAffiliateUrl: product.ebayAffiliateUrl || (product.ebayItemId ? (0, affiliateUrl_js_1.affiliateOutUrl)(product) : null),
                 affiliateUrl: product.affiliateUrl || null,
+                affiliateStoreName: product.affiliateStoreName || null,
                 outboundUrl: (0, affiliateUrl_js_1.affiliateOutUrl)(product),
                 isPromoted: product.isPromoted || false,
                 isDemo: Boolean(product.isDemo),
@@ -661,8 +670,31 @@ const editProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         if (product.isArchived) {
             return res.status(400).json({ message: "Cannot edit archived products" });
         }
-        const _f = req.body, { socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas } = _f, rest = __rest(_f, ["socialPosting", "crossPost", "sellerSharePercent", "fulfillmentType", "sellAreas"]);
+        const _f = req.body, { socialPosting, crossPost, sellerSharePercent, fulfillmentType, sellAreas, sellingMode, affiliateUrl, storeName, status: requestedStatus } = _f, body = __rest(_f, ["socialPosting", "crossPost", "sellerSharePercent", "fulfillmentType", "sellAreas", "sellingMode", "affiliateUrl", "storeName", "status"]);
+        // Only listing content is editable here: ownership, review status,
+        // checkout mode, money and counters are never taken from the client.
+        const rest = Object.fromEntries(Object.entries(body).filter(([key]) => !sellingMode_js_1.PROTECTED_PRODUCT_FIELDS.includes(key) && !key.startsWith("$")));
         Object.assign(product, rest);
+        // members can change which charity their listing supports (for charity
+        // accounts `charity` is the owner, so it stays fixed)
+        if (!isCharity && body.charity && mongoose_1.default.Types.ObjectId.isValid(String(body.charity))) {
+            product.charity = body.charity;
+        }
+        if (requestedStatus === "DRAFT" && product.status !== "SOLD") {
+            product.status = "DRAFT";
+        }
+        else if (requestedStatus === "LIVE" && product.status !== "LIVE") {
+            product.status = "PENDING_REVIEW";
+        }
+        const editingMode = sellingMode !== undefined;
+        if (editingMode && !product.ebayItemId && (!product.source || product.source === "angelpage")) {
+            const modeFields = (0, sellingMode_js_1.sellingModeFields)({ sellingMode, affiliateUrl, storeName });
+            if (modeFields.error)
+                return res.status(400).json({ message: modeFields.error });
+            product.checkoutMode = modeFields.checkoutMode;
+            product.affiliateUrl = modeFields.affiliateUrl;
+            product.affiliateStoreName = modeFields.affiliateStoreName;
+        }
         if (sellerSharePercent !== undefined) {
             product.sellerSharePercent = Math.min(100, Math.max(0, parseFloat(sellerSharePercent) || 0));
         }
@@ -672,7 +704,11 @@ const editProduct = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         if (sellAreas !== undefined) {
             product.sellAreas = parseSellAreas(sellAreas);
         }
-        if (product.price != null) {
+        if (product.checkoutMode === "affiliate_redirect") {
+            product.charityProfit = 0;
+            product.sellerProfit = 0;
+        }
+        else if (product.price != null) {
             const split = (0, profitSplit_js_1.calculateProfitSplit)(product.price, (_e = product.sellerSharePercent) !== null && _e !== void 0 ? _e : 0);
             product.charityProfit = split.charityProfit;
             product.sellerProfit = split.sellerProfit;
@@ -1025,7 +1061,7 @@ const bulkCreateProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
     for (let i = 0; i < items.length; i++) {
         const item = items[i];
         try {
-            const { name, price, category, charity, subcategory, condition, brand, quantity } = item;
+            const { name, price, category, charity, subcategory, condition, brand, quantity, size } = item;
             if (!name || price == null || !category) {
                 throw new Error("name, price, and category are required");
             }
@@ -1057,6 +1093,7 @@ const bulkCreateProducts = (req, res) => __awaiter(void 0, void 0, void 0, funct
                 subcategory: subcategory || "",
                 condition: condition || "",
                 brand: brand || "",
+                size: size || "",
                 charity: itemCharityId,
                 seller: userId,
                 quantity: parsedQuantity,

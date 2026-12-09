@@ -1,0 +1,41 @@
+/**
+ * How a seller's own listing is sold:
+ *   "direct" - bought on Angelpage (cart, Stripe checkout, our order flow)
+ *   "link"   - an affiliate / outbound listing: the Buy button sends the
+ *              shopper to the seller's own store (or eBay, Amazon, Etsy...)
+ * Feed imports (affiliate connections) set their own fields and don't use this.
+ */
+import { cleanPublicUrl } from "./safeOutboundUrl.js";
+
+export const SELLING_MODES = ["direct", "link"];
+
+export const parseSellingMode = value => (String(value || "").toLowerCase() === "link" ? "link" : "direct");
+
+/**
+ * Fields to set on a product for a selling mode.
+ * Returns { error } when a link listing has no valid public URL.
+ */
+export function sellingModeFields({ sellingMode, affiliateUrl, storeName }) {
+	if (parseSellingMode(sellingMode) === "direct") {
+		return { checkoutMode: "stripe", affiliateUrl: undefined, affiliateStoreName: undefined };
+	}
+	const url = cleanPublicUrl(affiliateUrl);
+	if (!url) return { error: "Add the full link to this item in your store (https://…)." };
+	let store = String(storeName || "").trim().slice(0, 60);
+	if (!store) {
+		try {
+			store = new URL(url).hostname.replace(/^www\./, "");
+		} catch {
+			store = "";
+		}
+	}
+	return { checkoutMode: "affiliate_redirect", affiliateUrl: url, affiliateStoreName: store };
+}
+
+/** Fields a seller may never set through the edit endpoint. */
+export const PROTECTED_PRODUCT_FIELDS = [
+	"_id", "seller", "charity", "status", "isArchived", "isDemo", "checkoutMode", "source",
+	"affiliateUrl", "affiliateStoreName", "affiliatePartnerId", "affiliateClicks", "ebayItemId",
+	"ebayAffiliateUrl", "charityProfit", "sellerProfit", "slug", "stockRemaining", "isPromoted",
+	"promotedUntil", "createdAt", "updatedAt", "reviewedBy", "reviewNote",
+];
