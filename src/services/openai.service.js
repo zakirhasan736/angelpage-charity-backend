@@ -1,4 +1,5 @@
 import Product from "../models/Product.model";
+import { marketFilter } from "../utils/productMarket.js";
 import cloudinary from "../config/cloudinary";
 import {
 	PRODUCT_CATEGORIES,
@@ -260,7 +261,7 @@ const buildProductSearchQuery = (terms) => {
 	return { status: "LIVE", $or: orClauses };
 };
 
-export const smartProductSearch = async (query) => {
+export const smartProductSearch = async (query, market) => {
 	const expansion = await callChat({
 		prompt: `Expand this product search query for a charity resale marketplace.
 Return JSON only: { "searchTerms": ["original query plus synonyms, brands, categories, typo fixes, max 10 terms"], "intent": "brief intent" }
@@ -271,8 +272,9 @@ Query: "${query}"`,
 	const mongoQuery = buildProductSearchQuery(terms);
 	if (!mongoQuery) return { intent: expansion.intent, products: [] };
 
-	const products = await Product.find(mongoQuery)
-		.select("name brand category subcategory price images condition")
+	const mf = marketFilter(market);
+	const products = await Product.find(mf ? { $and: [mongoQuery, mf, { isArchived: false }] } : mongoQuery)
+		.select("name brand category subcategory price currency images condition slug")
 		.limit(20)
 		.lean();
 

@@ -67,11 +67,11 @@ const suggestEventHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
 exports.suggestEventHandler = suggestEventHandler;
 const smartSearchHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { query } = req.body || {};
+        const { query, market } = req.body || {};
         if (!query || typeof query !== "string" || query.trim().length < 2) {
             return res.status(400).json({ error: "Query must be at least 2 characters." });
         }
-        const result = yield (0, openai_service_js_1.smartProductSearch)(query.trim());
+        const result = yield (0, openai_service_js_1.smartProductSearch)(query.trim(), market);
         res.json(Object.assign({ success: true }, result));
     }
     catch (err) {

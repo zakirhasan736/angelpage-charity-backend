@@ -22,6 +22,7 @@ import {
 import { calculateProfitSplit } from "../../utils/profitSplit.js";
 import { parseSellingMode, sellingModeFields, PROTECTED_PRODUCT_FIELDS } from "../../utils/sellingMode.js";
 import { searchProducts, shapeProduct } from "../../services/productSearch.service.js";
+import { marketFilter, requestMarket, MARKET_CURRENCY, backfillProductMarkets } from "../../utils/productMarket.js";
 import { ORIGINS, adminIdSet, dealInfo, dealQuery, originQuery, productOrigin, rawSellerId } from "../../utils/productOrigin.js";
 
 const parseSellAreas = (raw) => {
@@ -313,6 +314,7 @@ export const getAllProducts = async (req, res) => {
 
 	try {
 		const result = await searchProducts({
+			market: requestMarket(req),
 			status: status || "LIVE",
 			isArchived: isArchived !== undefined ? isArchived === "true" : false,
 			promoted: promoted === "true",
@@ -340,14 +342,15 @@ export const getAllProducts = async (req, res) => {
 };
 
 /** GET /products/origins: how many live items each source has (listing filter counts). */
-export const getOriginCounts = async (_req, res) => {
+export const getOriginCounts = async (req, res) => {
 	try {
 		const out = {};
+		const base = [{ status: "LIVE", isArchived: false }, marketFilter(requestMarket(req))].filter(Boolean);
 		for (const o of ORIGINS) {
 			const oq = await originQuery(o);
-			out[o] = await Product.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, oq] });
+			out[o] = await Product.countDocuments({ $and: [...base, oq] });
 		}
-		out.deals = await Product.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, dealQuery()] });
+		out.deals = await Product.countDocuments({ $and: [...base, dealQuery()] });
 		return res.json({ counts: out });
 	} catch (error) {
 		return res.status(500).json({ message: "Failed to count sources." });
@@ -422,6 +425,7 @@ export const getProductsByCategory = async (req, res) => {
 			category,
 			...(isArchived !== undefined && { isArchived: isArchived === 'true' }),
 			...(status && { status }),
+			...(marketFilter(requestMarket(req)) || {}),
 		};
 
 		const products = await Product.find(query)
@@ -456,6 +460,7 @@ export const getCategoryProducts = async (req, res) => {
 		});
 		if (category) query.category = exact(category);
 		if (subcategory) query.subcategory = exact(subcategory);
+		Object.assign(query, marketFilter(requestMarket(req)) || {});
 		if (isArchived !== undefined) {
 			query.isArchived = isArchived === "true"; // Handle archived filter
 		} else {
@@ -481,9 +486,9 @@ export const getCategoryProducts = async (req, res) => {
 };
 
 // Fetch latest 10 products (public access)
-export const getProductsByLatest = async (_req, res) => {
+export const getProductsByLatest = async (req, res) => {
 	try {
-		const products = await Product.find({ isArchived: false, status: "LIVE" })
+		const products = await Product.find({ isArchived: false, status: "LIVE", ...(marketFilter(requestMarket(req)) || {}) })
 			.populate("seller", "firstName lastName userName profileImage  addresses charityName")
 			.populate("charity", "charityName charityID profileImage   addresses")
 			.sort({ isDemo: 1, createdAt: -1 })
@@ -508,7 +513,7 @@ export const getRelatedProducts = async (req, res) => {
 	const { category } = req.query;
 
 	try {
-		const products = await Product.find({ category, isArchived: false, status: "LIVE" })
+		const products = await Product.find({ category, isArchived: false, status: "LIVE", ...(marketFilter(requestMarket(req)) || {}) })
 			.sort({ isDemo: 1, createdAt: -1 })
 			.limit(10)
 			.populate('charity', 'charityName profileImage');
@@ -577,6 +582,8 @@ export const getProductDetails = async (req, res) => {
 				affiliateUrl: product.affiliateUrl || null,
 				affiliateStoreName: product.affiliateStoreName || null,
 				outboundUrl: affiliateOutUrl(product),
+				market: product.market || "US",
+				currency: product.currency || MARKET_CURRENCY[product.market] || "USD",
 				compareAtPrice: product.compareAtPrice ?? null,
 				previousPrice: product.previousPrice ?? null,
 				priceDroppedAt: product.priceDroppedAt ?? null,
@@ -1098,14 +1105,16 @@ export const searchSuggest = async (req, res) => {
 		if (!q || String(q).trim().length < 2) {
 			return res.status(200).json({ suggestions: [] });
 		}
-		const regex = new RegExp(String(q).trim(), "i");
+		// escaped: a raw RegExp from user input could throw or be slow
+		const regex = new RegExp(String(q).trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 		const products = await Product.find({
-			status: "LIVE",
-			isArchived: false,
-			$or: [{ name: regex }, { brand: regex }, { category: regex }],
+			$and: [
+				{ status: "LIVE", isArchived: false, $or: [{ name: regex }, { brand: regex }, { category: regex }] },
+				marketFilter(requestMarket(req)) || {},
+			],
 		})
-			.select("name brand category price images slug")
-			.limit(Number(limit));
+			.select("name brand category price currency market images slug")
+			.limit(Math.min(20, Number(limit) || 8));
 		res.status(200).json({ suggestions: products });
 	} catch (error) {
 		res.status(500).json({ message: "Search suggest failed." });
@@ -1271,5 +1280,76 @@ export const goToAffiliate = async (req, res) => {
 		return res.redirect(302, url);
 	} catch {
 		return res.status(500).json({ message: "Could not open the partner site." });
+	}
+};
+
+
+/** POST /products/admin/backfill-markets: give older items a market + currency (batches of 5000). */
+export const backfillMarkets = async (_req, res) => {
+	try {
+		const result = await backfillProductMarkets({ limit: 5000 });
+		return res.json({ success: true, ...result });
+	} catch (error) {
+		return res.status(500).json({ message: "Backfill failed." });
+	}
+};
+
+
+/**
+ * GET /products/feed?market=US|GB|CA&limit=&page=
+ * Lean catalogue for shopping feeds (Google Merchant Center), sitemaps and AI
+ * agents: live, in-stock items of one market with price, currency, who sells
+ * it, deal and the partner link for store items.
+ */
+export const getProductFeed = async (req, res) => {
+	try {
+		const market = requestMarket(req) || "US";
+		const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 1000));
+		const page = Math.max(1, Number(req.query.page) || 1);
+		const query = {
+			$and: [
+				{ status: "LIVE", isArchived: false, isDemo: { $ne: true }, price: { $gt: 0 } },
+				{ $or: [{ stockRemaining: { $gt: 0 } }, { stockRemaining: { $exists: false } }, { checkoutMode: { $in: ["ebay_redirect", "affiliate_redirect"] } }] },
+				marketFilter(market),
+			],
+		};
+		const [docs, total, adminIds] = await Promise.all([
+			Product.find(query)
+				.select("name slug additionalInfo price compareAtPrice previousPrice priceDroppedAt currency market images brand condition category subcategory color size checkoutMode affiliateUrl ebayAffiliateUrl ebayItemId affiliateStoreName seller charity updatedAt")
+				.populate("charity", "charityName storefrontId")
+				.sort({ _id: 1 })
+				.skip((page - 1) * limit)
+				.limit(limit),
+			Product.countDocuments(query),
+			adminIdSet(),
+		]);
+		const items = docs.map(d => {
+			const origin = productOrigin(d, { adminIds, sellerId: rawSellerId(d) });
+			return {
+				id: String(d._id),
+				slug: d.slug || String(d._id),
+				title: d.name,
+				description: String(d.additionalInfo || "").slice(0, 4000),
+				price: Number(d.price),
+				currency: d.currency || MARKET_CURRENCY[d.market] || "USD",
+				market: d.market || "US",
+				deal: dealInfo(d),
+				images: (d.images || []).map(i => i.url).filter(Boolean).slice(0, 10),
+				brand: d.brand || "",
+				condition: d.condition || "",
+				category: d.category || "",
+				subcategory: d.subcategory || "",
+				color: d.color || "",
+				size: d.size || "",
+				origin,
+				outboundUrl: origin.partner ? affiliateOutUrl(d) : null,
+				updatedAt: d.updatedAt,
+			};
+		});
+		res.set("Cache-Control", "public, max-age=900");
+		return res.json({ market, total, page, limit, items });
+	} catch (error) {
+		console.error("feed:", error);
+		return res.status(500).json({ message: "Failed to build the feed." });
 	}
 };

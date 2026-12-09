@@ -77,6 +77,7 @@ const socket_1 = require("./config/socket");
 Object.defineProperty(exports, "getIO", { enumerable: true, get: function () { return socket_1.getIO; } });
 const escrowAutoRelease_service_js_1 = require("./services/escrowAutoRelease.service.js");
 const campaigns_service_js_1 = require("./services/campaigns.service.js");
+const productMarket_js_1 = require("./utils/productMarket.js");
 const index_js_1 = require("./workers/index.js");
 const rateLimit_middleware_js_1 = require("./middlewares/rateLimit.middleware.js");
 require("./config/jwtSecret.js");
@@ -158,5 +159,7 @@ server.listen(PORT, () => {
     console.log(`✅ Server running on http://localhost:${PORT}`);
     (0, escrowAutoRelease_service_js_1.startEscrowAutoReleaseJob)();
     (0, campaigns_service_js_1.startCampaignJob)();
+    // older products get a market (US/UK/Canada) + currency, in the background
+    setTimeout(() => (0, productMarket_js_1.backfillProductMarkets)({ limit: 5000 }).catch(err => console.error('[markets]', err.message)), 30 * 1000);
     (0, index_js_1.startWorkers)().catch((err) => console.error('[workers] failed to start:', err));
 });

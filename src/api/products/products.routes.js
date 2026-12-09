@@ -10,6 +10,8 @@ import {
 	getCategoryProducts,
 	getAllProducts,
 	getOriginCounts,
+	backfillMarkets,
+	getProductFeed,
 	getProductSitemap,
 	getProductDetails,
 	getProductsByCategory,
@@ -65,6 +67,7 @@ router.post(
 // List all products
 router.get("/all", getAllProducts);
 router.get("/origins", getOriginCounts);
+router.get("/feed", getProductFeed);
 router.get("/sitemap", getProductSitemap);
 router.get("/search-suggest", searchSuggest);
 
@@ -145,6 +148,7 @@ router.get("/all-charity-products", getCharityProducts);
 router.get("/charity/:charityName", getProductsByCharity);
 router.get("/charities", getAvailableCharities);
 
+router.post("/admin/backfill-markets", authMiddleware(["ADMIN"]), backfillMarkets);
 router.get("/admin/pending-review", authMiddleware(["ADMIN"]), getPendingReviewProducts);
 router.patch("/:productId/review", authMiddleware(["ADMIN"]), reviewProduct);
 router.patch(

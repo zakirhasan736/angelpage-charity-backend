@@ -47,6 +47,7 @@ function importAffiliateProducts(_a) {
                     name: item.title,
                     price: item.price,
                     compareAtPrice: item.compareAtPrice,
+                    currency: item.currency,
                     images: item.imageUrl ? [item.imageUrl] : [],
                     affiliateUrl: item.itemWebUrl,
                     category: "", // placed by mapToShopCategory from the title
@@ -83,34 +84,15 @@ function importAffiliateProducts(_a) {
                 ],
             };
             let product = yield Product_model_1.default.findOne(query);
-            const payload = {
-                name: item.name,
-                price,
-                compareAtPrice: Number(item.compareAtPrice) > price ? Number(item.compareAtPrice) : undefined,
-                charityProfit: Math.round(price * platformPolicy_js_1.CHARITY_SHARE_RATE * 100) / 100,
+            const payload = Object.assign(Object.assign({ name: item.name, price, compareAtPrice: Number(item.compareAtPrice) > price ? Number(item.compareAtPrice) : undefined }, (["USD", "GBP", "CAD"].includes(String(item.currency || "").toUpperCase())
+                ? { currency: String(item.currency).toUpperCase() }
+                : {})), { charityProfit: Math.round(price * platformPolicy_js_1.CHARITY_SHARE_RATE * 100) / 100, 
                 // mapped into the shop taxonomy so it shows on category pages
-                category: (placed === null || placed === void 0 ? void 0 : placed.category) || "affiliate",
-                subcategory: (placed === null || placed === void 0 ? void 0 : placed.subcategory) || "",
-                additionalInfo: item.additionalInfo || "",
-                images: (item.images || [])
+                category: (placed === null || placed === void 0 ? void 0 : placed.category) || "affiliate", subcategory: (placed === null || placed === void 0 ? void 0 : placed.subcategory) || "", additionalInfo: item.additionalInfo || "", images: (item.images || [])
                     .map(safeOutboundUrl_js_1.cleanPublicUrl)
                     .filter(Boolean)
                     .slice(0, 10)
-                    .map((url) => ({ url, altText: item.name })),
-                quantity: 1,
-                stockRemaining: 1,
-                seller: ownerId,
-                charity: ownerRole === "CHARITY" ? ownerId : item.charityId,
-                source: item.source || "ebay_affiliate",
-                checkoutMode: item.checkoutMode || "affiliate_redirect",
-                ebayItemId: item.externalId,
-                ebayAffiliateUrl: item.affiliateUrl,
-                affiliateUrl: item.affiliateUrl,
-                affiliatePartnerId: (connection === null || connection === void 0 ? void 0 : connection.affiliateId) || "",
-                externalProductId: item.externalId,
-                status: "LIVE",
-                isArchived: false,
-            };
+                    .map((url) => ({ url, altText: item.name })), quantity: 1, stockRemaining: 1, seller: ownerId, charity: ownerRole === "CHARITY" ? ownerId : item.charityId, source: item.source || "ebay_affiliate", checkoutMode: item.checkoutMode || "affiliate_redirect", ebayItemId: item.externalId, ebayAffiliateUrl: item.affiliateUrl, affiliateUrl: item.affiliateUrl, affiliatePartnerId: (connection === null || connection === void 0 ? void 0 : connection.affiliateId) || "", externalProductId: item.externalId, status: "LIVE", isArchived: false });
             if (!product) {
                 payload.slug = yield (0, productSlug_js_1.buildUniqueProductSlug)(item.name);
                 product = new Product_model_1.default(payload);

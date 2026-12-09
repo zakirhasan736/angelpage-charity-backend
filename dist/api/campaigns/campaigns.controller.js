@@ -18,6 +18,7 @@ const Campaign_model_js_1 = __importDefault(require("../../models/Campaign.model
 const campaigns_service_js_1 = require("../../services/campaigns.service.js");
 const priceAlerts_service_js_1 = require("../../services/priceAlerts.service.js");
 const productSearch_service_js_1 = require("../../services/productSearch.service.js");
+const productMarket_js_1 = require("../../utils/productMarket.js");
 const PUBLIC_FIELDS = "key name kind markets eventDate startsAt endsAt headline blurb greeting dateNote keywords categories theme";
 const pick = c => {
     const out = {};
@@ -39,16 +40,16 @@ const getActive = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
 exports.getActive = getActive;
 /** Products for a campaign: keyword matches first, deals ahead, topped up from its categories. */
 function campaignProducts(c_1) {
-    return __awaiter(this, arguments, void 0, function* (c, { origin, sort, limit = 48 } = {}) {
+    return __awaiter(this, arguments, void 0, function* (c, { origin, sort, limit = 48, market } = {}) {
         var _a;
-        const byWords = yield (0, productSearch_service_js_1.searchProducts)({ terms: c.keywords, origin, sort: sort || "deals", limit, count: false });
+        const byWords = yield (0, productSearch_service_js_1.searchProducts)({ terms: c.keywords, origin, market, sort: sort || "deals", limit, count: false });
         let products = byWords.products;
         if (products.length < limit && ((_a = c.categories) === null || _a === void 0 ? void 0 : _a.length)) {
             const seen = new Set(products.map(p => String(p._id)));
             for (const category of c.categories) {
                 if (products.length >= limit)
                     break;
-                const more = yield (0, productSearch_service_js_1.searchProducts)({ category, origin, sort: sort || "deals", limit: 12, count: false });
+                const more = yield (0, productSearch_service_js_1.searchProducts)({ category, origin, market, sort: sort || "deals", limit: 12, count: false });
                 for (const p of more.products) {
                     if (!seen.has(String(p._id))) {
                         seen.add(String(p._id));
@@ -69,6 +70,7 @@ const getCampaign = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
             return res.status(404).json({ message: "Campaign not found." });
         const products = yield campaignProducts(c, {
             origin: req.query.origin,
+            market: (0, productMarket_js_1.requestMarket)(req),
             sort: req.query.sort,
             limit: Math.min(96, Number(req.query.limit) || 48),
         });
@@ -95,8 +97,8 @@ const clean = body => {
     }
     return out;
 };
-const adminList = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    yield (0, campaigns_service_js_1.ensureCampaignSeed)();
+const adminList = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    yield (0, campaigns_service_js_1.ensureCampaignSeed)({ force: req.query.refresh === "1" });
     const campaigns = yield Campaign_model_js_1.default.find({}).sort({ startsAt: 1 }).lean();
     res.json({ campaigns });
 });

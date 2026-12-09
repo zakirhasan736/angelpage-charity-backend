@@ -19,18 +19,22 @@ exports.startCampaignJob = startCampaignJob;
 const Campaign_model_js_1 = __importDefault(require("../models/Campaign.model.js"));
 const campaignCalendar_js_1 = require("../constants/campaignCalendar.js");
 const priceAlerts_service_js_1 = require("./priceAlerts.service.js");
-let seeded = false;
-/** Insert built-in calendar entries that are missing; never overwrite admin edits. */
+let seededAt = 0;
+/**
+ * Insert this year's and next year's built-in campaigns that are missing.
+ * Runs at most once a day per server, so new years appear on their own;
+ * existing campaigns (and admin edits to them) are never overwritten.
+ */
 function ensureCampaignSeed() {
-    return __awaiter(this, void 0, void 0, function* () {
-        if (seeded)
+    return __awaiter(this, arguments, void 0, function* ({ force = false } = {}) {
+        if (!force && Date.now() - seededAt < 24 * 60 * 60 * 1000)
             return;
-        const ops = campaignCalendar_js_1.CAMPAIGN_CALENDAR.map(c => ({
+        const ops = (0, campaignCalendar_js_1.rollingCalendar)().map(c => ({
             updateOne: { filter: { key: c.key }, update: { $setOnInsert: c }, upsert: true },
         }));
         if (ops.length)
             yield Campaign_model_js_1.default.bulkWrite(ops, { ordered: false });
-        seeded = true;
+        seededAt = Date.now();
     });
 }
 const marketFilter = market => market && ["US", "CA", "GB"].includes(market)

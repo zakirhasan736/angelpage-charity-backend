@@ -22,6 +22,7 @@ router.post("/create", (0, auth_middleware_1.authMiddleware)(), actAsCharity_mid
 // List all products
 router.get("/all", products_controller_1.getAllProducts);
 router.get("/origins", products_controller_1.getOriginCounts);
+router.get("/feed", products_controller_1.getProductFeed);
 router.get("/sitemap", products_controller_1.getProductSitemap);
 router.get("/search-suggest", products_controller_1.searchSuggest);
 // Public endpoint to fetch category-based products
@@ -64,6 +65,7 @@ router.delete("/:productId", (0, auth_middleware_1.authMiddleware)(), actAsChari
 router.get("/all-charity-products", appAllProducts_controller_1.getCharityProducts);
 router.get("/charity/:charityName", appAllProducts_controller_1.getProductsByCharity);
 router.get("/charities", appAllProducts_controller_1.getAvailableCharities);
+router.post("/admin/backfill-markets", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), products_controller_1.backfillMarkets);
 router.get("/admin/pending-review", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), products_controller_1.getPendingReviewProducts);
 router.patch("/:productId/review", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), products_controller_1.reviewProduct);
 router.patch("/:productId/promoted", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), products_controller_1.setProductPromoted);

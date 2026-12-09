@@ -17,6 +17,7 @@ import { adminIdSet, ORIGINS } from "../utils/productOrigin.js";
 import { resolveProductLookup } from "../utils/productSlug.js";
 import { CHARITY_SHARE_PERCENT, ESCROW_HOLD_DAYS } from "../constants/platformPolicy.js";
 import { activeCampaigns } from "./campaigns.service.js";
+import { MARKET_CURRENCY, normalizeMarket } from "../utils/productMarket.js";
 
 const INTENTS = ["search", "deals", "compare", "alternatives", "checkout_help", "order_help", "price_alert", "campaign", "general"];
 const CATEGORIES = ["women", "men", "children", "clothing", "shoes", "bags", "accessories", "jewellery", "homeware", "electronics"];
@@ -68,11 +69,11 @@ function productLine(p, i) {
 		`#${i + 1} id=${p._id}`,
 		`"${clip(p.name, 80)}"`,
 		p.brand ? `brand ${clip(p.brand, 30)}` : "",
-		`$${Number(p.price).toFixed(2)}`,
-		p.deal ? `${p.deal.percentOff}% off (was $${Number(p.deal.wasPrice).toFixed(2)})` : "",
+		`${Number(p.price).toFixed(2)} ${p.currency || "USD"}`,
+		p.deal ? `${p.deal.percentOff}% off (was ${Number(p.deal.wasPrice).toFixed(2)} ${p.currency || "USD"})` : "",
 		p.condition ? `condition ${clip(p.condition, 20)}` : "",
 		p.origin?.partner ? `sold by ${p.origin.label} (buy on their site)` : `sold on Angelpage by ${p.origin?.label || "a seller"}`,
-		!p.origin?.partner && p.charityProfit > 0 ? `$${Number(p.charityProfit).toFixed(2)} to charity` : "",
+		!p.origin?.partner && p.charityProfit > 0 ? `${Number(p.charityProfit).toFixed(2)} ${p.currency || "USD"} to charity` : "",
 		p.category ? `category ${p.category}` : "",
 	];
 	return bits.filter(Boolean).join(", ");
@@ -88,9 +89,9 @@ async function loadProduct(id) {
 }
 
 /** Same category, similar price, cheapest and best deals first. */
-async function findAlternatives(anchor, filters = {}) {
+async function findAlternatives(anchor, filters = {}, market) {
 	const price = Number(anchor.price) || 0;
-	const res = await searchProducts({
+	const res = await searchProducts({ market,
 		category: anchor.category,
 		terms: [anchor.subcategory, anchor.brand].filter(Boolean),
 		minPrice: price ? Math.floor(price * 0.4) : undefined,
@@ -103,7 +104,7 @@ async function findAlternatives(anchor, filters = {}) {
 	});
 	let list = res.products;
 	if (list.length < 3) {
-		const wider = await searchProducts({
+		const wider = await searchProducts({ market,
 			category: anchor.category,
 			excludeIds: [anchor._id, ...list.map(p => p._id)],
 			sort: "price_asc",
@@ -122,6 +123,7 @@ function comparisonOf(anchor, alts) {
 		name: p.name,
 		image: p.images?.[0]?.url || null,
 		price: Number(p.price) || 0,
+		currency: p.currency || "USD",
 		wasPrice: p.deal?.wasPrice || null,
 		percentOff: p.deal?.percentOff || 0,
 		condition: p.condition || "",
@@ -166,6 +168,7 @@ function sanitizeFilters(f = {}) {
 
 /** Without an AI key: plain search on the last message so the widget still works. */
 async function fallback(messages, context) {
+	const market = normalizeMarket(context.market) || "US";
 	const last = messages.filter(m => m.role === "user").pop()?.content || "";
 	const lower = last.toLowerCase();
 	if (/checkout|pay|payment|card|refund|return|deliver|shipping/.test(lower)) {
@@ -178,7 +181,7 @@ async function fallback(messages, context) {
 		};
 	}
 	const wantsDeals = /deal|sale|discount|cheap|offer/.test(lower);
-	const res = await searchProducts({ q: last, deals: wantsDeals, sort: wantsDeals ? "deals" : "newest", limit: MAX_PRODUCTS, count: false });
+	const res = await searchProducts({ market, q: last, deals: wantsDeals, sort: wantsDeals ? "deals" : "newest", limit: MAX_PRODUCTS, count: false });
 	return {
 		intent: wantsDeals ? "deals" : "search",
 		reply: res.products.length ? "Here’s what I found:" : "I couldn’t find a match. Try different words, a brand or a category.",
@@ -204,10 +207,10 @@ export async function shopAssistant({ messages: rawMessages, context = {} }) {
 		};
 	}
 
+	const market = normalizeMarket(context.market) || "US";
 	const anchor = await loadProduct(context.productId).catch(() => null);
 	if (!isAiConfigured()) return fallback(messages, context);
 
-	const market = ["US", "CA", "GB"].includes(context.market) ? context.market : "US";
 	const campaigns = await activeCampaigns(market).catch(() => ({ live: [], upcoming: [] }));
 	const cart = (Array.isArray(context.cart) ? context.cart : [])
 		.slice(0, 10)
@@ -222,7 +225,7 @@ export async function shopAssistant({ messages: rawMessages, context = {} }) {
 			prompt: `You are the shopping assistant on Angelpage. Decide how to help with the shopper's latest message.
 ${POLICY_FACTS}
 
-Page: ${clip(context.page || "unknown", 20)}. Market: ${market}.
+Page: ${clip(context.page || "unknown", 20)}. Market: ${market} (prices in ${MARKET_CURRENCY[market]}; only items for this market are shown).
 ${anchor ? `Product on screen: ${productLine(anchor, 0)}` : ""}
 ${cart ? `Basket: ${cart}` : ""}
 ${campaigns.live.length ? `Running now: ${campaigns.live.map(c => c.name).join(", ")}.` : ""}
@@ -269,18 +272,18 @@ Rules: "compare"/"alternatives" means compare or find cheaper/better options for
 	if ((intent === "compare" || intent === "alternatives") && (anchor || terms.length)) {
 		let base = plan.useProductOnScreen !== false ? anchor : null;
 		if (!base && terms.length) {
-			const first = await searchProducts({ terms, ...filters, limit: 1, count: false });
+			const first = await searchProducts({ market, terms, ...filters, limit: 1, count: false });
 			base = first.products[0] || null;
 		}
 		if (base) {
-			const alts = await findAlternatives(base, filters);
+			const alts = await findAlternatives(base, filters, market);
 			products = alts;
 			comparison = comparisonOf(base, alts);
 		}
 	}
 	if (!products.length) {
 		const run = f =>
-			searchProducts({
+			searchProducts({ market,
 				terms: terms.length ? terms : [last],
 				...f,
 				deals: wantsDeals,
@@ -293,7 +296,7 @@ Rules: "compare"/"alternatives" means compare or find cheaper/better options for
 			res = await run({ maxPrice: filters.maxPrice, minPrice: filters.minPrice });
 		}
 		if (!res.products.length && wantsDeals) {
-			res = await searchProducts({ terms, ...filters, sort: "price_asc", limit: MAX_PRODUCTS, count: false });
+			res = await searchProducts({ market, terms, ...filters, sort: "price_asc", limit: MAX_PRODUCTS, count: false });
 		}
 		products = res.products;
 	}
