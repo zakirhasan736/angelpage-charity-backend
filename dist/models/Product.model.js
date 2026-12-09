@@ -94,6 +94,8 @@ const productSchema = new mongoose_1.Schema({
     ebayAffiliateUrl: { type: String },
     affiliateUrl: { type: String },
     affiliatePartnerId: { type: String },
+    // shown on the Buy button for seller "link" listings: "Buy on <store>"
+    affiliateStoreName: { type: String, trim: true, maxlength: 60 },
     affiliateClicks: { type: Number, default: 0 },
     shopifyProductId: { type: String },
     wooCommerceProductId: { type: String },

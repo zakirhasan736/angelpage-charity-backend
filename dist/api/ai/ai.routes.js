@@ -28,4 +28,6 @@ router.post("/enhance-blog", rateLimit_middleware_js_1.apiRateLimiter, (0, auth_
 router.post("/suggest-event", rateLimit_middleware_js_1.apiRateLimiter, (0, auth_middleware_1.authMiddleware)(["USER", "CHARITY", "ADMIN"]), ai_controller_js_1.suggestEventHandler);
 router.post("/smart-search", rateLimit_middleware_js_1.apiRateLimiter, ai_controller_js_1.smartSearchHandler);
 router.post("/search-by-image", rateLimit_middleware_js_1.apiRateLimiter, upload.single("image"), ai_controller_js_1.searchByImageHandler);
+router.post("/generate-product-images", rateLimit_middleware_js_1.apiRateLimiter, (0, auth_middleware_1.authMiddleware)(["USER", "CHARITY", "ADMIN"]), upload.single("image"), ai_controller_js_1.generateProductImagesHandler);
+router.post("/enrich-spreadsheet", rateLimit_middleware_js_1.apiRateLimiter, (0, auth_middleware_1.authMiddleware)(["USER", "CHARITY", "ADMIN"]), ai_controller_js_1.enrichSpreadsheetHandler);
 exports.default = router;
