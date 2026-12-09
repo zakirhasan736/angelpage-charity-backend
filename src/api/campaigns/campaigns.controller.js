@@ -3,6 +3,7 @@ import Campaign from "../../models/Campaign.model.js";
 import { activeCampaigns, ensureCampaignSeed, processCampaignAnnouncements } from "../../services/campaigns.service.js";
 import { announceCampaign } from "../../services/priceAlerts.service.js";
 import { searchProducts } from "../../services/productSearch.service.js";
+import { requestMarket } from "../../utils/productMarket.js";
 
 const PUBLIC_FIELDS =
 	"key name kind markets eventDate startsAt endsAt headline blurb greeting dateNote keywords categories theme";
@@ -24,14 +25,14 @@ export const getActive = async (req, res) => {
 };
 
 /** Products for a campaign: keyword matches first, deals ahead, topped up from its categories. */
-async function campaignProducts(c, { origin, sort, limit = 48 } = {}) {
-	const byWords = await searchProducts({ terms: c.keywords, origin, sort: sort || "deals", limit, count: false });
+async function campaignProducts(c, { origin, sort, limit = 48, market } = {}) {
+	const byWords = await searchProducts({ terms: c.keywords, origin, market, sort: sort || "deals", limit, count: false });
 	let products = byWords.products;
 	if (products.length < limit && c.categories?.length) {
 		const seen = new Set(products.map(p => String(p._id)));
 		for (const category of c.categories) {
 			if (products.length >= limit) break;
-			const more = await searchProducts({ category, origin, sort: sort || "deals", limit: 12, count: false });
+			const more = await searchProducts({ category, origin, market, sort: sort || "deals", limit: 12, count: false });
 			for (const p of more.products) {
 				if (!seen.has(String(p._id))) {
 					seen.add(String(p._id));
@@ -51,6 +52,7 @@ export const getCampaign = async (req, res) => {
 		if (!c) return res.status(404).json({ message: "Campaign not found." });
 		const products = await campaignProducts(c, {
 			origin: req.query.origin,
+			market: requestMarket(req),
 			sort: req.query.sort,
 			limit: Math.min(96, Number(req.query.limit) || 48),
 		});

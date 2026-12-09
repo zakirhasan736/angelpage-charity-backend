@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Product from "../../models/Product.model"; 
 import Charity from "../../models/Charity.model"; 
+import { marketFilter, requestMarket } from "../../utils/productMarket.js";
 
 export const getSearchSuggestions = async (req: Request, res: Response) => {
 	const { query } = req.query;
@@ -9,25 +10,37 @@ export const getSearchSuggestions = async (req: Request, res: Response) => {
 		return res.status(400).json({ message: "Invalid query parameter" });
 	}
 
+	// escape user input: raw regex can throw or be very slow
+	const q = query.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	try {
-		// Search for products by name, category, subcategory, or brand
+		// live products only (drafts and removed items stay private), in the shopper's market
 		const products = await Product.find({
-			$or: [
-				{ name: { $regex: query, $options: "i" } },
-				{ category: { $regex: query, $options: "i" } },
-				{ subcategory: { $regex: query, $options: "i" } },
-				{ brand: { $regex: query, $options: "i" } },
+			$and: [
+				{ status: "LIVE", isArchived: false },
+				{
+					$or: [
+						{ name: { $regex: q, $options: "i" } },
+						{ category: { $regex: q, $options: "i" } },
+						{ subcategory: { $regex: q, $options: "i" } },
+						{ brand: { $regex: q, $options: "i" } },
+					],
+				},
+				marketFilter(requestMarket(req)) || {},
 			],
-		}).select("_id name category subcategory brand");
+		})
+			.select("_id name category subcategory brand")
+			.limit(10);
 
 		// Search for charities by charityName, storefrontId, or charityID
 		const charities = await Charity.find({
 			$or: [
-				{ charityName: { $regex: query, $options: "i" } },
-				{ storefrontId: { $regex: query, $options: "i" } },
-				{ charityID: { $regex: query, $options: "i" } },
+				{ charityName: { $regex: q, $options: "i" } },
+				{ storefrontId: { $regex: q, $options: "i" } },
+				{ charityID: { $regex: q, $options: "i" } },
 			],
-		}).select("charityName storefrontId charityID");
+		})
+			.select("charityName storefrontId charityID")
+			.limit(6);
 
 		// Combine product and charity results
 		const suggestions = [

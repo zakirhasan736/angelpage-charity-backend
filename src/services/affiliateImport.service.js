@@ -38,6 +38,7 @@ export async function importAffiliateProducts({
 				name: item.title,
 				price: item.price,
 				compareAtPrice: item.compareAtPrice,
+				currency: item.currency,
 				images: item.imageUrl ? [item.imageUrl] : [],
 				affiliateUrl: item.itemWebUrl,
 				category: "", // placed by mapToShopCategory from the title
@@ -91,6 +92,10 @@ export async function importAffiliateProducts({
 			name: item.name,
 			price,
 			compareAtPrice: Number(item.compareAtPrice) > price ? Number(item.compareAtPrice) : undefined,
+			// market from the store link (amazon.co.uk → UK) or the feed currency; the save hook fills it in
+			...(["USD", "GBP", "CAD"].includes(String(item.currency || "").toUpperCase())
+				? { currency: String(item.currency).toUpperCase() }
+				: {}),
 			charityProfit: Math.round(price * CHARITY_SHARE_RATE * 100) / 100,
 			// mapped into the shop taxonomy so it shows on category pages
 			category: placed?.category || "affiliate",

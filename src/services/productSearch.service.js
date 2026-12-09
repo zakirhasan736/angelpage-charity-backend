@@ -4,6 +4,7 @@
  * described (who sells it, any deal).
  */
 import Product from "../models/Product.model";
+import { marketFilter, MARKET_CURRENCY } from "../utils/productMarket.js";
 import { adminIdSet, dealInfo, dealQuery, originQuery, productOrigin, rawSellerId } from "../utils/productOrigin.js";
 
 const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -29,7 +30,8 @@ const SORTS = {
 /**
  * @param {object} o
  *   q / terms, category, subcategory, origin (comma list), deals (bool),
- *   minPrice, maxPrice, condition, excludeIds, sort, limit, page, promoted, status, isArchived
+ *   minPrice, maxPrice, condition, excludeIds, sort, limit, page, promoted, status, isArchived,
+ *   market (US/GB/CA: that regional catalogue only)
  */
 export async function searchProducts(o = {}) {
 	const and = [
@@ -37,6 +39,8 @@ export async function searchProducts(o = {}) {
 		{ isArchived: o.isArchived === undefined ? false : o.isArchived },
 	];
 	if (o.promoted) and.push({ isPromoted: true });
+	const mf = marketFilter(o.market);
+	if (mf) and.push(mf);
 	if (o.category) and.push({ category: { $regex: `^${esc(o.category)}$`, $options: "i" } });
 	if (o.subcategory) and.push({ subcategory: { $regex: `^${esc(o.subcategory)}$`, $options: "i" } });
 	if (o.condition) and.push({ condition: { $regex: esc(o.condition), $options: "i" } });
@@ -93,5 +97,7 @@ export function shapeProduct(doc, adminIds) {
 		},
 		origin,
 		deal: dealInfo(p),
+		market: p.market || "US",
+		currency: p.currency || MARKET_CURRENCY[p.market] || "USD",
 	};
 }

@@ -83,6 +83,7 @@ import productsRoutes from './api/products/products.routes.js';
 import { initSocket, getIO } from './config/socket';
 import { startEscrowAutoReleaseJob } from './services/escrowAutoRelease.service.js';
 import { startCampaignJob } from './services/campaigns.service.js';
+import { backfillProductMarkets } from './utils/productMarket.js';
 import { startWorkers } from './workers/index.js';
 import {
 	apiRateLimiter,
@@ -212,5 +213,7 @@ server.listen(PORT, () => {
   console.log(`✅ Server running on http://localhost:${PORT}`);
   startEscrowAutoReleaseJob();
   startCampaignJob();
+  // older products get a market (US/UK/Canada) + currency, in the background
+  setTimeout(() => backfillProductMarkets({ limit: 5000 }).catch(err => console.error('[markets]', err.message)), 30 * 1000);
   startWorkers().catch((err) => console.error('[workers] failed to start:', err));
 });

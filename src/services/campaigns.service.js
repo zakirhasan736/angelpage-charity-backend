@@ -1,16 +1,20 @@
 import Campaign from "../models/Campaign.model.js";
-import { CAMPAIGN_CALENDAR } from "../constants/campaignCalendar.js";
+import { rollingCalendar } from "../constants/campaignCalendar.js";
 import { announceCampaign } from "./priceAlerts.service.js";
 
-let seeded = false;
-/** Insert built-in calendar entries that are missing; never overwrite admin edits. */
-export async function ensureCampaignSeed() {
-	if (seeded) return;
-	const ops = CAMPAIGN_CALENDAR.map(c => ({
+let seededAt = 0;
+/**
+ * Insert this year's and next year's built-in campaigns that are missing.
+ * Runs at most once a day per server, so new years appear on their own;
+ * existing campaigns (and admin edits to them) are never overwritten.
+ */
+export async function ensureCampaignSeed({ force = false } = {}) {
+	if (!force && Date.now() - seededAt < 24 * 60 * 60 * 1000) return;
+	const ops = rollingCalendar().map(c => ({
 		updateOne: { filter: { key: c.key }, update: { $setOnInsert: c }, upsert: true },
 	}));
 	if (ops.length) await Campaign.bulkWrite(ops, { ordered: false });
-	seeded = true;
+	seededAt = Date.now();
 }
 
 const marketFilter = market =>

@@ -12,6 +12,9 @@ export interface IProduct extends Document {
 	selectedCharityId: string;
 	selectCharityName: string;
 	price: number;
+	/** regional catalogue this item belongs to, priced in its currency (US/USD, GB/GBP, CA/CAD) */
+	market?: "US" | "GB" | "CA";
+	currency?: "USD" | "GBP" | "CAD";
 	/** the store's "was"/list price, when a feed or seller gives one (deals) */
 	compareAtPrice?: number;
 	/** last price before the most recent cut, and when it was cut (price-drop deals + alerts) */
@@ -82,6 +85,8 @@ const productSchema = new Schema<IProduct>(
 		selectedCharityId: { type: String, required: false },
 		additionalInfo: { type: String, required: false },
 		price: { type: Number, required: false },
+		market: { type: String, enum: ["US", "GB", "CA"], index: true },
+		currency: { type: String, enum: ["USD", "GBP", "CAD"] },
 		compareAtPrice: { type: Number, min: 0 },
 		previousPrice: { type: Number, min: 0 },
 		priceDroppedAt: { type: Date, index: true },
@@ -189,6 +194,15 @@ productSchema.index({ charity: 1, status: 1, isArchived: 1 });
 productSchema.post("init", function (doc: any) {
 	doc.$locals.loadedPrice = doc.price;
 	doc.$locals.loadedStock = doc.stockRemaining;
+});
+// New items (and older ones on their next save) get a market from the store
+// link, the feed currency, or the seller's / charity's country.
+productSchema.pre("save", async function () {
+	const self: any = this;
+	if (self.market && self.currency) return;
+	const { resolveProductMarket, MARKET_CURRENCY } = await import("../utils/productMarket.js");
+	if (!self.market) self.market = await resolveProductMarket(self);
+	self.currency = MARKET_CURRENCY[self.market as "US" | "GB" | "CA"];
 });
 productSchema.pre("save", function (next) {
 	const self: any = this;
