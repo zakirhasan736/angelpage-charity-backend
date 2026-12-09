@@ -21,6 +21,7 @@ exports.shapeProduct = shapeProduct;
  * described (who sells it, any deal).
  */
 const Product_model_1 = __importDefault(require("../models/Product.model"));
+const productMarket_js_1 = require("../utils/productMarket.js");
 const productOrigin_js_1 = require("../utils/productOrigin.js");
 const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function textClauses(terms = []) {
@@ -43,7 +44,8 @@ const SORTS = {
 /**
  * @param {object} o
  *   q / terms, category, subcategory, origin (comma list), deals (bool),
- *   minPrice, maxPrice, condition, excludeIds, sort, limit, page, promoted, status, isArchived
+ *   minPrice, maxPrice, condition, excludeIds, sort, limit, page, promoted, status, isArchived,
+ *   market (US/GB/CA: that regional catalogue only)
  */
 function searchProducts() {
     return __awaiter(this, arguments, void 0, function* (o = {}) {
@@ -54,6 +56,9 @@ function searchProducts() {
         ];
         if (o.promoted)
             and.push({ isPromoted: true });
+        const mf = (0, productMarket_js_1.marketFilter)(o.market);
+        if (mf)
+            and.push(mf);
         if (o.category)
             and.push({ category: { $regex: `^${esc(o.category)}$`, $options: "i" } });
         if (o.subcategory)
@@ -110,5 +115,5 @@ function shapeProduct(doc, adminIds) {
             storefrontId: (_h = p.charity) === null || _h === void 0 ? void 0 : _h.storefrontId,
             profileImage: (_j = p.charity) === null || _j === void 0 ? void 0 : _j.profileImage,
             address: (_l = (_k = p.charity) === null || _k === void 0 ? void 0 : _k.addresses) === null || _l === void 0 ? void 0 : _l[0],
-        }, origin, deal: (0, productOrigin_js_1.dealInfo)(p) });
+        }, origin, deal: (0, productOrigin_js_1.dealInfo)(p), market: p.market || "US", currency: p.currency || productMarket_js_1.MARKET_CURRENCY[p.market] || "USD" });
 }

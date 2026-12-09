@@ -32,6 +32,15 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
 const productImageSchema = new mongoose_1.Schema({
@@ -45,6 +54,8 @@ const productSchema = new mongoose_1.Schema({
     selectedCharityId: { type: String, required: false },
     additionalInfo: { type: String, required: false },
     price: { type: Number, required: false },
+    market: { type: String, enum: ["US", "GB", "CA"], index: true },
+    currency: { type: String, enum: ["USD", "GBP", "CAD"] },
     compareAtPrice: { type: Number, min: 0 },
     previousPrice: { type: Number, min: 0 },
     priceDroppedAt: { type: Date, index: true },
@@ -148,6 +159,19 @@ productSchema.index({ charity: 1, status: 1, isArchived: 1 });
 productSchema.post("init", function (doc) {
     doc.$locals.loadedPrice = doc.price;
     doc.$locals.loadedStock = doc.stockRemaining;
+});
+// New items (and older ones on their next save) get a market from the store
+// link, the feed currency, or the seller's / charity's country.
+productSchema.pre("save", function () {
+    return __awaiter(this, void 0, void 0, function* () {
+        const self = this;
+        if (self.market && self.currency)
+            return;
+        const { resolveProductMarket, MARKET_CURRENCY } = yield Promise.resolve().then(() => __importStar(require("../utils/productMarket.js")));
+        if (!self.market)
+            self.market = yield resolveProductMarket(self);
+        self.currency = MARKET_CURRENCY[self.market];
+    });
 });
 productSchema.pre("save", function (next) {
     var _a, _b;

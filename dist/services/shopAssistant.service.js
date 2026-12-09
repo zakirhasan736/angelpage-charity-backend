@@ -34,6 +34,7 @@ const productOrigin_js_1 = require("../utils/productOrigin.js");
 const productSlug_js_1 = require("../utils/productSlug.js");
 const platformPolicy_js_1 = require("../constants/platformPolicy.js");
 const campaigns_service_js_1 = require("./campaigns.service.js");
+const productMarket_js_1 = require("../utils/productMarket.js");
 const INTENTS = ["search", "deals", "compare", "alternatives", "checkout_help", "order_help", "price_alert", "campaign", "general"];
 const CATEGORIES = ["women", "men", "children", "clothing", "shoes", "bags", "accessories", "jewellery", "homeware", "electronics"];
 const MAX_PRODUCTS = 6;
@@ -82,11 +83,11 @@ function productLine(p, i) {
         `#${i + 1} id=${p._id}`,
         `"${clip(p.name, 80)}"`,
         p.brand ? `brand ${clip(p.brand, 30)}` : "",
-        `$${Number(p.price).toFixed(2)}`,
-        p.deal ? `${p.deal.percentOff}% off (was $${Number(p.deal.wasPrice).toFixed(2)})` : "",
+        `${Number(p.price).toFixed(2)} ${p.currency || "USD"}`,
+        p.deal ? `${p.deal.percentOff}% off (was ${Number(p.deal.wasPrice).toFixed(2)} ${p.currency || "USD"})` : "",
         p.condition ? `condition ${clip(p.condition, 20)}` : "",
         ((_a = p.origin) === null || _a === void 0 ? void 0 : _a.partner) ? `sold by ${p.origin.label} (buy on their site)` : `sold on Angelpage by ${((_b = p.origin) === null || _b === void 0 ? void 0 : _b.label) || "a seller"}`,
-        !((_c = p.origin) === null || _c === void 0 ? void 0 : _c.partner) && p.charityProfit > 0 ? `$${Number(p.charityProfit).toFixed(2)} to charity` : "",
+        !((_c = p.origin) === null || _c === void 0 ? void 0 : _c.partner) && p.charityProfit > 0 ? `${Number(p.charityProfit).toFixed(2)} ${p.currency || "USD"} to charity` : "",
         p.category ? `category ${p.category}` : "",
     ];
     return bits.filter(Boolean).join(", ");
@@ -105,9 +106,9 @@ function loadProduct(id) {
 }
 /** Same category, similar price, cheapest and best deals first. */
 function findAlternatives(anchor_1) {
-    return __awaiter(this, arguments, void 0, function* (anchor, filters = {}) {
+    return __awaiter(this, arguments, void 0, function* (anchor, filters = {}, market) {
         const price = Number(anchor.price) || 0;
-        const res = yield (0, productSearch_service_js_1.searchProducts)({
+        const res = yield (0, productSearch_service_js_1.searchProducts)({ market,
             category: anchor.category,
             terms: [anchor.subcategory, anchor.brand].filter(Boolean),
             minPrice: price ? Math.floor(price * 0.4) : undefined,
@@ -120,7 +121,7 @@ function findAlternatives(anchor_1) {
         });
         let list = res.products;
         if (list.length < 3) {
-            const wider = yield (0, productSearch_service_js_1.searchProducts)({
+            const wider = yield (0, productSearch_service_js_1.searchProducts)({ market,
                 category: anchor.category,
                 excludeIds: [anchor._id, ...list.map(p => p._id)],
                 sort: "price_asc",
@@ -141,6 +142,7 @@ function comparisonOf(anchor, alts) {
             name: p.name,
             image: ((_b = (_a = p.images) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.url) || null,
             price: Number(p.price) || 0,
+            currency: p.currency || "USD",
             wasPrice: ((_c = p.deal) === null || _c === void 0 ? void 0 : _c.wasPrice) || null,
             percentOff: ((_d = p.deal) === null || _d === void 0 ? void 0 : _d.percentOff) || 0,
             condition: p.condition || "",
@@ -191,6 +193,7 @@ function sanitizeFilters(f = {}) {
 function fallback(messages, context) {
     return __awaiter(this, void 0, void 0, function* () {
         var _a;
+        const market = (0, productMarket_js_1.normalizeMarket)(context.market) || "US";
         const last = ((_a = messages.filter(m => m.role === "user").pop()) === null || _a === void 0 ? void 0 : _a.content) || "";
         const lower = last.toLowerCase();
         if (/checkout|pay|payment|card|refund|return|deliver|shipping/.test(lower)) {
@@ -202,7 +205,7 @@ function fallback(messages, context) {
             };
         }
         const wantsDeals = /deal|sale|discount|cheap|offer/.test(lower);
-        const res = yield (0, productSearch_service_js_1.searchProducts)({ q: last, deals: wantsDeals, sort: wantsDeals ? "deals" : "newest", limit: MAX_PRODUCTS, count: false });
+        const res = yield (0, productSearch_service_js_1.searchProducts)({ market, q: last, deals: wantsDeals, sort: wantsDeals ? "deals" : "newest", limit: MAX_PRODUCTS, count: false });
         return {
             intent: wantsDeals ? "deals" : "search",
             reply: res.products.length ? "Here’s what I found:" : "I couldn’t find a match. Try different words, a brand or a category.",
@@ -228,10 +231,10 @@ function shopAssistant(_a) {
                 safety: "card_number_blocked",
             };
         }
+        const market = (0, productMarket_js_1.normalizeMarket)(context.market) || "US";
         const anchor = yield loadProduct(context.productId).catch(() => null);
         if (!(0, openai_service_js_1.isAiConfigured)())
             return fallback(messages, context);
-        const market = ["US", "CA", "GB"].includes(context.market) ? context.market : "US";
         const campaigns = yield (0, campaigns_service_js_1.activeCampaigns)(market).catch(() => ({ live: [], upcoming: [] }));
         const cart = (Array.isArray(context.cart) ? context.cart : [])
             .slice(0, 10)
@@ -245,7 +248,7 @@ function shopAssistant(_a) {
                 prompt: `You are the shopping assistant on Angelpage. Decide how to help with the shopper's latest message.
 ${exports.POLICY_FACTS}
 
-Page: ${clip(context.page || "unknown", 20)}. Market: ${market}.
+Page: ${clip(context.page || "unknown", 20)}. Market: ${market} (prices in ${productMarket_js_1.MARKET_CURRENCY[market]}; only items for this market are shown).
 ${anchor ? `Product on screen: ${productLine(anchor, 0)}` : ""}
 ${cart ? `Basket: ${cart}` : ""}
 ${campaigns.live.length ? `Running now: ${campaigns.live.map(c => c.name).join(", ")}.` : ""}
@@ -293,23 +296,23 @@ Rules: "compare"/"alternatives" means compare or find cheaper/better options for
         if ((intent === "compare" || intent === "alternatives") && (anchor || terms.length)) {
             let base = plan.useProductOnScreen !== false ? anchor : null;
             if (!base && terms.length) {
-                const first = yield (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ terms }, filters), { limit: 1, count: false }));
+                const first = yield (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ market, terms }, filters), { limit: 1, count: false }));
                 base = first.products[0] || null;
             }
             if (base) {
-                const alts = yield findAlternatives(base, filters);
+                const alts = yield findAlternatives(base, filters, market);
                 products = alts;
                 comparison = comparisonOf(base, alts);
             }
         }
         if (!products.length) {
-            const run = f => (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ terms: terms.length ? terms : [last] }, f), { deals: wantsDeals, sort: wantsDeals ? "deals" : f.maxPrice ? "price_asc" : "newest", limit: MAX_PRODUCTS, count: false }));
+            const run = f => (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ market, terms: terms.length ? terms : [last] }, f), { deals: wantsDeals, sort: wantsDeals ? "deals" : f.maxPrice ? "price_asc" : "newest", limit: MAX_PRODUCTS, count: false }));
             let res = yield run(filters);
             if (!res.products.length && (filters.origin || filters.condition || filters.category)) {
                 res = yield run({ maxPrice: filters.maxPrice, minPrice: filters.minPrice });
             }
             if (!res.products.length && wantsDeals) {
-                res = yield (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ terms }, filters), { sort: "price_asc", limit: MAX_PRODUCTS, count: false }));
+                res = yield (0, productSearch_service_js_1.searchProducts)(Object.assign(Object.assign({ market, terms }, filters), { sort: "price_asc", limit: MAX_PRODUCTS, count: false }));
             }
             products = res.products;
         }

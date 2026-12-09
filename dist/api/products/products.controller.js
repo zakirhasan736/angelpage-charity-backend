@@ -56,7 +56,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.goToAffiliate = exports.trackAffiliateClick = exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getProductSitemap = exports.getOriginCounts = exports.getAllProducts = exports.createProduct = void 0;
+exports.getProductFeed = exports.backfillMarkets = exports.goToAffiliate = exports.trackAffiliateClick = exports.bulkCreateProducts = exports.getEbayAffiliateFeed = exports.setProductPromoted = exports.searchSuggest = exports.updateProductSocialPosting = exports.reviewProduct = exports.getPendingReviewProducts = exports.getRoleBasedListings = exports.deleteProduct = exports.getDraftProducts = exports.relistProduct = exports.archiveProduct = exports.editProduct = exports.getListingProducts = exports.getProductDetails = exports.getRelatedProducts = exports.getProductsByLatest = exports.getCategoryProducts = exports.getProductsByCategory = exports.getProductSitemap = exports.getOriginCounts = exports.getAllProducts = exports.createProduct = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const affiliateUrl_js_1 = require("../../utils/affiliateUrl.js");
 // import { Request, Response } from "express";
@@ -75,6 +75,7 @@ const productSlug_js_1 = require("../../utils/productSlug.js");
 const profitSplit_js_1 = require("../../utils/profitSplit.js");
 const sellingMode_js_1 = require("../../utils/sellingMode.js");
 const productSearch_service_js_1 = require("../../services/productSearch.service.js");
+const productMarket_js_1 = require("../../utils/productMarket.js");
 const productOrigin_js_1 = require("../../utils/productOrigin.js");
 const parseSellAreas = (raw) => {
     if (!raw)
@@ -290,6 +291,7 @@ const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function*
     const filtered = Boolean(origin || deals || q || category || minPrice || maxPrice || condition || sort || page || limit);
     try {
         const result = yield (0, productSearch_service_js_1.searchProducts)({
+            market: (0, productMarket_js_1.requestMarket)(req),
             status: status || "LIVE",
             isArchived: isArchived !== undefined ? isArchived === "true" : false,
             promoted: promoted === "true",
@@ -315,14 +317,15 @@ const getAllProducts = (req, res) => __awaiter(void 0, void 0, void 0, function*
 });
 exports.getAllProducts = getAllProducts;
 /** GET /products/origins: how many live items each source has (listing filter counts). */
-const getOriginCounts = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+const getOriginCounts = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const out = {};
+        const base = [{ status: "LIVE", isArchived: false }, (0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req))].filter(Boolean);
         for (const o of productOrigin_js_1.ORIGINS) {
             const oq = yield (0, productOrigin_js_1.originQuery)(o);
-            out[o] = yield Product_model_1.default.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, oq] });
+            out[o] = yield Product_model_1.default.countDocuments({ $and: [...base, oq] });
         }
-        out.deals = yield Product_model_1.default.countDocuments({ $and: [{ status: "LIVE", isArchived: false }, (0, productOrigin_js_1.dealQuery)()] });
+        out.deals = yield Product_model_1.default.countDocuments({ $and: [...base, (0, productOrigin_js_1.dealQuery)()] });
         return res.json({ counts: out });
     }
     catch (error) {
@@ -387,7 +390,7 @@ const getProductsByCategory = (req, res) => __awaiter(void 0, void 0, void 0, fu
     const { category } = req.params;
     const { isArchived, status } = req.query;
     try {
-        const query = Object.assign(Object.assign({ category }, (isArchived !== undefined && { isArchived: isArchived === 'true' })), (status && { status }));
+        const query = Object.assign(Object.assign(Object.assign({ category }, (isArchived !== undefined && { isArchived: isArchived === 'true' })), (status && { status })), ((0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req)) || {}));
         const products = yield Product_model_1.default.find(query)
             .populate("seller", "firstName lastName userName profileImage  addresses charityName")
             .populate("charity", "charityName charityID profileImage   addresses")
@@ -419,6 +422,7 @@ const getCategoryProducts = (req, res) => __awaiter(void 0, void 0, void 0, func
             query.category = exact(category);
         if (subcategory)
             query.subcategory = exact(subcategory);
+        Object.assign(query, (0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req)) || {});
         if (isArchived !== undefined) {
             query.isArchived = isArchived === "true"; // Handle archived filter
         }
@@ -443,9 +447,9 @@ const getCategoryProducts = (req, res) => __awaiter(void 0, void 0, void 0, func
 });
 exports.getCategoryProducts = getCategoryProducts;
 // Fetch latest 10 products (public access)
-const getProductsByLatest = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+const getProductsByLatest = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const products = yield Product_model_1.default.find({ isArchived: false, status: "LIVE" })
+        const products = yield Product_model_1.default.find(Object.assign({ isArchived: false, status: "LIVE" }, ((0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req)) || {})))
             .populate("seller", "firstName lastName userName profileImage  addresses charityName")
             .populate("charity", "charityName charityID profileImage   addresses")
             .sort({ isDemo: 1, createdAt: -1 })
@@ -467,7 +471,7 @@ exports.getProductsByLatest = getProductsByLatest;
 const getRelatedProducts = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { category } = req.query;
     try {
-        const products = yield Product_model_1.default.find({ category, isArchived: false, status: "LIVE" })
+        const products = yield Product_model_1.default.find(Object.assign({ category, isArchived: false, status: "LIVE" }, ((0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req)) || {})))
             .sort({ isDemo: 1, createdAt: -1 })
             .limit(10)
             .populate('charity', 'charityName profileImage');
@@ -527,6 +531,8 @@ const getProductDetails = (req, res) => __awaiter(void 0, void 0, void 0, functi
                 affiliateUrl: product.affiliateUrl || null,
                 affiliateStoreName: product.affiliateStoreName || null,
                 outboundUrl: (0, affiliateUrl_js_1.affiliateOutUrl)(product),
+                market: product.market || "US",
+                currency: product.currency || productMarket_js_1.MARKET_CURRENCY[product.market] || "USD",
                 compareAtPrice: (_c = product.compareAtPrice) !== null && _c !== void 0 ? _c : null,
                 previousPrice: (_d = product.previousPrice) !== null && _d !== void 0 ? _d : null,
                 priceDroppedAt: (_e = product.priceDroppedAt) !== null && _e !== void 0 ? _e : null,
@@ -956,14 +962,16 @@ const searchSuggest = (req, res) => __awaiter(void 0, void 0, void 0, function* 
         if (!q || String(q).trim().length < 2) {
             return res.status(200).json({ suggestions: [] });
         }
-        const regex = new RegExp(String(q).trim(), "i");
+        // escaped: a raw RegExp from user input could throw or be slow
+        const regex = new RegExp(String(q).trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
         const products = yield Product_model_1.default.find({
-            status: "LIVE",
-            isArchived: false,
-            $or: [{ name: regex }, { brand: regex }, { category: regex }],
+            $and: [
+                { status: "LIVE", isArchived: false, $or: [{ name: regex }, { brand: regex }, { category: regex }] },
+                (0, productMarket_js_1.marketFilter)((0, productMarket_js_1.requestMarket)(req)) || {},
+            ],
         })
-            .select("name brand category price images slug")
-            .limit(Number(limit));
+            .select("name brand category price currency market images slug")
+            .limit(Math.min(20, Number(limit) || 8));
         res.status(200).json({ suggestions: products });
     }
     catch (error) {
@@ -1125,3 +1133,74 @@ const goToAffiliate = (req, res) => __awaiter(void 0, void 0, void 0, function* 
     }
 });
 exports.goToAffiliate = goToAffiliate;
+/** POST /products/admin/backfill-markets: give older items a market + currency (batches of 5000). */
+const backfillMarkets = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const result = yield (0, productMarket_js_1.backfillProductMarkets)({ limit: 5000 });
+        return res.json(Object.assign({ success: true }, result));
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Backfill failed." });
+    }
+});
+exports.backfillMarkets = backfillMarkets;
+/**
+ * GET /products/feed?market=US|GB|CA&limit=&page=
+ * Lean catalogue for shopping feeds (Google Merchant Center), sitemaps and AI
+ * agents: live, in-stock items of one market with price, currency, who sells
+ * it, deal and the partner link for store items.
+ */
+const getProductFeed = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const market = (0, productMarket_js_1.requestMarket)(req) || "US";
+        const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 1000));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const query = {
+            $and: [
+                { status: "LIVE", isArchived: false, isDemo: { $ne: true }, price: { $gt: 0 } },
+                { $or: [{ stockRemaining: { $gt: 0 } }, { stockRemaining: { $exists: false } }, { checkoutMode: { $in: ["ebay_redirect", "affiliate_redirect"] } }] },
+                (0, productMarket_js_1.marketFilter)(market),
+            ],
+        };
+        const [docs, total, adminIds] = yield Promise.all([
+            Product_model_1.default.find(query)
+                .select("name slug additionalInfo price compareAtPrice previousPrice priceDroppedAt currency market images brand condition category subcategory color size checkoutMode affiliateUrl ebayAffiliateUrl ebayItemId affiliateStoreName seller charity updatedAt")
+                .populate("charity", "charityName storefrontId")
+                .sort({ _id: 1 })
+                .skip((page - 1) * limit)
+                .limit(limit),
+            Product_model_1.default.countDocuments(query),
+            (0, productOrigin_js_1.adminIdSet)(),
+        ]);
+        const items = docs.map(d => {
+            const origin = (0, productOrigin_js_1.productOrigin)(d, { adminIds, sellerId: (0, productOrigin_js_1.rawSellerId)(d) });
+            return {
+                id: String(d._id),
+                slug: d.slug || String(d._id),
+                title: d.name,
+                description: String(d.additionalInfo || "").slice(0, 4000),
+                price: Number(d.price),
+                currency: d.currency || productMarket_js_1.MARKET_CURRENCY[d.market] || "USD",
+                market: d.market || "US",
+                deal: (0, productOrigin_js_1.dealInfo)(d),
+                images: (d.images || []).map(i => i.url).filter(Boolean).slice(0, 10),
+                brand: d.brand || "",
+                condition: d.condition || "",
+                category: d.category || "",
+                subcategory: d.subcategory || "",
+                color: d.color || "",
+                size: d.size || "",
+                origin,
+                outboundUrl: origin.partner ? (0, affiliateUrl_js_1.affiliateOutUrl)(d) : null,
+                updatedAt: d.updatedAt,
+            };
+        });
+        res.set("Cache-Control", "public, max-age=900");
+        return res.json({ market, total, page, limit, items });
+    }
+    catch (error) {
+        console.error("feed:", error);
+        return res.status(500).json({ message: "Failed to build the feed." });
+    }
+});
+exports.getProductFeed = getProductFeed;

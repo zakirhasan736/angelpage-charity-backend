@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.aiPublicStatus = exports.isAiConfigured = exports.enrichSpreadsheetRows = exports.generateBrandedProductImages = exports.searchProductsByImage = exports.smartProductSearch = exports.suggestEvent = exports.enhanceBlogSeo = exports.enhanceListing = exports.analyzeProductImage = exports.callChat = void 0;
 const Product_model_1 = __importDefault(require("../models/Product.model"));
+const productMarket_js_1 = require("../utils/productMarket.js");
 const cloudinary_1 = __importDefault(require("../config/cloudinary"));
 const productCategories_js_1 = require("../constants/productCategories.js");
 const getOpenAiKey = () => (process.env.OPENAI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
@@ -257,7 +258,7 @@ const buildProductSearchQuery = (terms) => {
     }
     return { status: "LIVE", $or: orClauses };
 };
-const smartProductSearch = (query) => __awaiter(void 0, void 0, void 0, function* () {
+const smartProductSearch = (query, market) => __awaiter(void 0, void 0, void 0, function* () {
     const expansion = yield (0, exports.callChat)({
         prompt: `Expand this product search query for a charity resale marketplace.
 Return JSON only: { "searchTerms": ["original query plus synonyms, brands, categories, typo fixes, max 10 terms"], "intent": "brief intent" }
@@ -267,8 +268,9 @@ Query: "${query}"`,
     const mongoQuery = buildProductSearchQuery(terms);
     if (!mongoQuery)
         return { intent: expansion.intent, products: [] };
-    const products = yield Product_model_1.default.find(mongoQuery)
-        .select("name brand category subcategory price images condition")
+    const mf = (0, productMarket_js_1.marketFilter)(market);
+    const products = yield Product_model_1.default.find(mf ? { $and: [mongoQuery, mf, { isArchived: false }] } : mongoQuery)
+        .select("name brand category subcategory price currency images condition slug")
         .limit(20)
         .lean();
     return {
