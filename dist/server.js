@@ -76,6 +76,7 @@ const products_routes_js_1 = __importDefault(require("./api/products/products.ro
 const socket_1 = require("./config/socket");
 Object.defineProperty(exports, "getIO", { enumerable: true, get: function () { return socket_1.getIO; } });
 const escrowAutoRelease_service_js_1 = require("./services/escrowAutoRelease.service.js");
+const campaigns_service_js_1 = require("./services/campaigns.service.js");
 const index_js_1 = require("./workers/index.js");
 const rateLimit_middleware_js_1 = require("./middlewares/rateLimit.middleware.js");
 require("./config/jwtSecret.js");
@@ -156,5 +157,6 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
     console.log(`✅ Server running on http://localhost:${PORT}`);
     (0, escrowAutoRelease_service_js_1.startEscrowAutoReleaseJob)();
+    (0, campaigns_service_js_1.startCampaignJob)();
     (0, index_js_1.startWorkers)().catch((err) => console.error('[workers] failed to start:', err));
 });

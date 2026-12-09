@@ -40,7 +40,7 @@ function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products") {
     }
     return items
         .map((item) => {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w;
         const title = getByPath(item, defaults.title) || item.name || item.product_title;
         const priceRaw = (_c = (_a = getByPath(item, defaults.price)) !== null && _a !== void 0 ? _a : (_b = item.price) === null || _b === void 0 ? void 0 : _b.value) !== null && _c !== void 0 ? _c : (_e = (_d = item.variants) === null || _d === void 0 ? void 0 : _d[0]) === null || _e === void 0 ? void 0 : _e.price;
         const price = parseFloat(String(priceRaw).replace(/[^\d.]/g, ""));
@@ -62,6 +62,9 @@ function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products") {
             "";
         if (!title || !price || Number.isNaN(price))
             return null;
+        // the store's "was" / list price, when the feed has one (shown as a deal)
+        const wasRaw = (_u = (_t = (_s = (_r = (_q = (_m = (_l = getByPath(item, defaults.compareAtPrice || "compareAtPrice")) !== null && _l !== void 0 ? _l : item.compare_at_price) !== null && _m !== void 0 ? _m : (_p = (_o = item.variants) === null || _o === void 0 ? void 0 : _o[0]) === null || _p === void 0 ? void 0 : _p.compare_at_price) !== null && _q !== void 0 ? _q : item.regular_price) !== null && _r !== void 0 ? _r : item.original_price) !== null && _s !== void 0 ? _s : item.list_price) !== null && _t !== void 0 ? _t : item.was_price) !== null && _u !== void 0 ? _u : (_w = (_v = item.marketingPrice) === null || _v === void 0 ? void 0 : _v.originalPrice) === null || _w === void 0 ? void 0 : _w.value;
+        const was = parseFloat(String(wasRaw !== null && wasRaw !== void 0 ? wasRaw : "").replace(/[^\d.]/g, ""));
         const link = (0, safeOutboundUrl_js_1.cleanPublicUrl)(url);
         if (!link)
             return null; // without a working partner link it can't be bought
@@ -70,6 +73,7 @@ function mapAffiliateApiResponse(raw, mapping = {}, itemsPath = "products") {
             externalId: String(id || title),
             name: String(title).slice(0, 200),
             price,
+            compareAtPrice: was > price ? was : undefined,
             images: img ? [img] : [],
             additionalInfo: String(description).replace(/<[^>]+>/g, " ").slice(0, 500),
             affiliateUrl: link,

@@ -9,8 +9,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.searchByImageHandler = exports.enrichSpreadsheetHandler = exports.generateProductImagesHandler = exports.smartSearchHandler = exports.suggestEventHandler = exports.enhanceBlogHandler = exports.enhanceListingHandler = exports.analyzeImage = exports.aiStatus = void 0;
+exports.shopAssistantHandler = exports.shopAssistantStarters = exports.searchByImageHandler = exports.enrichSpreadsheetHandler = exports.generateProductImagesHandler = exports.smartSearchHandler = exports.suggestEventHandler = exports.enhanceBlogHandler = exports.enhanceListingHandler = exports.analyzeImage = exports.aiStatus = void 0;
 const openai_service_js_1 = require("../../services/openai.service.js");
+const shopAssistant_service_js_1 = require("../../services/shopAssistant.service.js");
+const openai_service_js_2 = require("../../services/openai.service.js");
 const aiStatus = (req, res) => {
     res.json((0, openai_service_js_1.aiPublicStatus)());
 };
@@ -128,3 +130,21 @@ const searchByImageHandler = (req, res) => __awaiter(void 0, void 0, void 0, fun
     }
 });
 exports.searchByImageHandler = searchByImageHandler;
+/** GET /ai/shop-assistant: starter prompts and whether the AI is switched on. */
+const shopAssistantStarters = (_req, res) => {
+    res.json({ enabled: true, ai: (0, openai_service_js_2.isAiConfigured)(), starters: shopAssistant_service_js_1.STARTERS });
+};
+exports.shopAssistantStarters = shopAssistantStarters;
+/** POST /ai/shop-assistant { messages: [{role, content}], context: { page, productId, cart, market } } */
+const shopAssistantHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { messages, context } = req.body || {};
+        const result = yield (0, shopAssistant_service_js_1.shopAssistant)({ messages, context: context && typeof context === "object" ? context : {} });
+        res.json(Object.assign({ success: true }, result));
+    }
+    catch (err) {
+        console.error("shopAssistant:", err.message);
+        res.status(500).json({ error: "The assistant is having trouble right now. Please try again." });
+    }
+});
+exports.shopAssistantHandler = shopAssistantHandler;

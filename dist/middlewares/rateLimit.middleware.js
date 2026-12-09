@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.writeRateLimiter = exports.authRateLimiter = exports.apiRateLimiter = exports.readRateLimiter = void 0;
+exports.assistantRateLimiter = exports.writeRateLimiter = exports.authRateLimiter = exports.apiRateLimiter = exports.readRateLimiter = void 0;
 const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 const parsePositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(String(value), 10);
@@ -54,5 +54,16 @@ exports.writeRateLimiter = (0, express_rate_limit_1.default)({
     message: {
         success: false,
         message: "Too many write requests. Please slow down.",
+    },
+});
+// Shopping assistant: each message costs two model calls, so cap per visitor.
+exports.assistantRateLimiter = (0, express_rate_limit_1.default)({
+    windowMs: 60 * 1000,
+    max: parsePositiveInt(process.env.RATE_LIMIT_ASSISTANT_MAX, 12),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "You're sending messages quickly. Wait a moment and try again.",
     },
 });

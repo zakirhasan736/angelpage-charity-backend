@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../../middlewares/auth.middleware");
+const campaigns_controller_js_1 = require("./campaigns.controller.js");
+const router = (0, express_1.Router)();
+router.get("/active", campaigns_controller_js_1.getActive);
+router.get("/cron", campaigns_controller_js_1.cronTick);
+router.get("/admin/all", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), campaigns_controller_js_1.adminList);
+router.post("/admin", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), campaigns_controller_js_1.adminCreate);
+router.put("/admin/:id", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), campaigns_controller_js_1.adminUpdate);
+router.delete("/admin/:id", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), campaigns_controller_js_1.adminDelete);
+router.post("/admin/:id/announce", (0, auth_middleware_1.authMiddleware)(["ADMIN"]), campaigns_controller_js_1.adminAnnounce);
+router.get("/:key", campaigns_controller_js_1.getCampaign);
+exports.default = router;

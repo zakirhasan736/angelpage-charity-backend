@@ -54,14 +54,15 @@ function fetchEbayCuratedFeed() {
         const data = yield res.json();
         const items = data.merchandisedProducts || data.items || [];
         return items.map(item => {
-            var _a, _b, _c, _d, _e;
+            var _a, _b, _c, _d, _e, _f, _g;
             return ({
                 source: "ebay_affiliate",
                 ebayItemId: item.itemId || item.legacyItemId,
                 title: item.title,
                 price: ((_a = item.price) === null || _a === void 0 ? void 0 : _a.value) ? parseFloat(item.price.value) : null,
-                currency: ((_b = item.price) === null || _b === void 0 ? void 0 : _b.currency) || "USD",
-                imageUrl: ((_c = item.image) === null || _c === void 0 ? void 0 : _c.imageUrl) || ((_e = (_d = item.thumbnailImages) === null || _d === void 0 ? void 0 : _d[0]) === null || _e === void 0 ? void 0 : _e.imageUrl),
+                compareAtPrice: ((_c = (_b = item.marketingPrice) === null || _b === void 0 ? void 0 : _b.originalPrice) === null || _c === void 0 ? void 0 : _c.value) ? parseFloat(item.marketingPrice.originalPrice.value) : null,
+                currency: ((_d = item.price) === null || _d === void 0 ? void 0 : _d.currency) || "USD",
+                imageUrl: ((_e = item.image) === null || _e === void 0 ? void 0 : _e.imageUrl) || ((_g = (_f = item.thumbnailImages) === null || _f === void 0 ? void 0 : _f[0]) === null || _g === void 0 ? void 0 : _g.imageUrl),
                 itemWebUrl: item.itemAffiliateWebUrl || item.itemWebUrl,
                 condition: item.condition,
                 charityProfit: null,
