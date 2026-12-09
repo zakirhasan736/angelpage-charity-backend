@@ -258,7 +258,7 @@ Rules: "compare"/"alternatives" means compare or find cheaper/better options for
 		const actions = [];
 		if (intent === "price_alert" && anchor) actions.push({ type: "price_alert", productId: String(anchor._id) });
 		if (intent === "checkout_help" && context.page !== "checkout" && cart) actions.push({ type: "go", label: "Go to checkout", href: "/checkout" });
-		if (intent === "order_help") actions.push({ type: "go", label: "My orders", href: "/user/account/orders" });
+		if (intent === "order_help") actions.push({ type: "go", label: "My orders", href: "account:orders" });
 		return { intent, reply: clip(plan.reply, 700), products: [], followUps, actions };
 	}
 
