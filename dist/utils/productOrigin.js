@@ -77,7 +77,7 @@ const isRedirect = p => (p === null || p === void 0 ? void 0 : p.checkoutMode) =
  * @returns {{ type: string, label: string, partner: boolean, host?: string, charityName?: string, storefrontId?: string }}
  */
 function productOrigin(product, ctx = {}) {
-    var _a;
+    var _a, _b;
     if (!product)
         return { type: "angelpage", label: "Angelpage", partner: false };
     if (isRedirect(product)) {
@@ -91,6 +91,10 @@ function productOrigin(product, ctx = {}) {
         const label = product.affiliateStoreName || host || "Partner store";
         return { type: "store", label, partner: true, host };
     }
+    // sample direct-sale items say what kind of seller they stand for, without naming anyone real
+    if (product.isDemo && ((_a = product.demoOrigin) === null || _a === void 0 ? void 0 : _a.type)) {
+        return { type: product.demoOrigin.type, label: product.demoOrigin.label || "Sample", partner: false };
+    }
     const sellerId = ctx.sellerId || idOf(product.seller);
     const charityId = idOf(product.charity);
     const charity = product.charity && typeof product.charity === "object" ? product.charity : null;
@@ -103,7 +107,7 @@ function productOrigin(product, ctx = {}) {
             storefrontId: (charity === null || charity === void 0 ? void 0 : charity.storefrontId) ? String(charity.storefrontId) : undefined,
         };
     }
-    if (sellerId && ((_a = ctx.adminIds) === null || _a === void 0 ? void 0 : _a.has(sellerId))) {
+    if (sellerId && ((_b = ctx.adminIds) === null || _b === void 0 ? void 0 : _b.has(sellerId))) {
         return { type: "angelpage", label: "Angelpage", partner: false };
     }
     if (sellerId) {
@@ -162,7 +166,17 @@ function originQuery(raw) {
                     return Object.assign(Object.assign({}, DIRECT), { seller: { $exists: true, $ne: null, $nin: toObjectIds }, $expr: { $ne: ["$seller", "$charity"] } });
             }
         });
-        return clauses.length === 1 ? clauses[0] : { $or: clauses };
+        // samples: direct-sale demo items carry their kind in demoOrigin
+        const withDemo = wanted.map((type, k) => {
+            if (type === "charity" || type === "seller") {
+                return { $or: [clauses[k], Object.assign(Object.assign({}, DIRECT), { isDemo: true, "demoOrigin.type": type })] };
+            }
+            if (type === "angelpage") {
+                return { $or: [clauses[k], Object.assign(Object.assign({}, DIRECT), { isDemo: true, seller: { $exists: false }, "demoOrigin.type": { $exists: false } })] };
+            }
+            return clauses[k];
+        });
+        return withDemo.length === 1 ? withDemo[0] : { $or: withDemo };
     });
 }
 /** Recently cut prices or a higher "was" price: what the deals pages show. */
