@@ -55,6 +55,11 @@ const productSchema = new mongoose_1.Schema({
     additionalInfo: { type: String, required: false },
     price: { type: Number, required: false },
     market: { type: String, enum: ["US", "GB", "CA"], index: true },
+    // sample items only: how a demo direct-sale item is labelled (charity shop / seller)
+    demoOrigin: {
+        type: { type: String, enum: ["charity", "seller"] },
+        label: { type: String },
+    },
     currency: { type: String, enum: ["USD", "GBP", "CAD"] },
     compareAtPrice: { type: Number, min: 0 },
     previousPrice: { type: Number, min: 0 },

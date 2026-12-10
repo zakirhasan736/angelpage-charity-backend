@@ -356,6 +356,8 @@ const getProductSitemap = (req, res) => __awaiter(void 0, void 0, void 0, functi
         const filter = {
             status: "LIVE",
             isArchived: false,
+            // sample listings are for show, not for search engines
+            isDemo: { $ne: true },
             $or: [{ stockRemaining: { $gt: 0 } }, { stockRemaining: { $exists: false } }],
         };
         if (category)

@@ -1,0 +1,353 @@
+[
+    {
+        "slug": "demo-mix-us-electronics-wireless-over-ear-headphones",
+        "base": "demo-electronics-wireless-over-ear-headphones",
+        "market": "US",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 89.99,
+        "compareAtPrice": 129.99,
+        "url": "https://www.amazon.com/s?k=wireless+over-ear+headphones"
+    },
+    {
+        "slug": "demo-mix-us-electronics-black-task-desk-lamp",
+        "base": "demo-electronics-black-task-desk-lamp",
+        "market": "US",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 24.99,
+        "compareAtPrice": 34.99,
+        "url": "https://www.amazon.com/s?k=LED+desk+lamp"
+    },
+    {
+        "slug": "demo-mix-us-homeware-pair-of-stoneware-mugs",
+        "base": "demo-homeware-pair-of-stoneware-mugs",
+        "market": "US",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 21.99,
+        "url": "https://www.amazon.com/s?k=stoneware+mug+set"
+    },
+    {
+        "slug": "demo-mix-us-electronics-unlocked-smartphone-128-gb",
+        "base": "demo-electronics-unlocked-smartphone-128-gb",
+        "market": "US",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 169.0,
+        "compareAtPrice": 229.0,
+        "url": "https://www.ebay.com/sch/i.html?_nkw=unlocked+smartphone+128GB"
+    },
+    {
+        "slug": "demo-mix-us-shoes-suede-chelsea-boots",
+        "base": "demo-shoes-suede-chelsea-boots",
+        "market": "US",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 58.0,
+        "url": "https://www.ebay.com/sch/i.html?_nkw=suede+chelsea+boots"
+    },
+    {
+        "slug": "demo-mix-us-jewellery-minimal-leather-watch",
+        "base": "demo-jewellery-minimal-leather-watch",
+        "market": "US",
+        "origin": "ebay",
+        "condition": "Like new",
+        "price": 44.0,
+        "compareAtPrice": 65.0,
+        "url": "https://www.ebay.com/sch/i.html?_nkw=minimal+leather+strap+watch"
+    },
+    {
+        "slug": "demo-mix-us-women-belted-trench-coat",
+        "base": "demo-women-belted-trench-coat",
+        "market": "US",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 72.0,
+        "compareAtPrice": 95.0
+    },
+    {
+        "slug": "demo-mix-us-bags-leather-crossbody-bag",
+        "base": "demo-bags-leather-crossbody-bag",
+        "market": "US",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 48.0
+    },
+    {
+        "slug": "demo-mix-us-homeware-floral-china-teapot",
+        "base": "demo-homeware-floral-china-teapot",
+        "market": "US",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 19.0
+    },
+    {
+        "slug": "demo-mix-us-men-denim-trucker-jacket",
+        "base": "demo-men-denim-trucker-jacket",
+        "market": "US",
+        "origin": "seller",
+        "condition": "Very good",
+        "price": 39.0,
+        "compareAtPrice": 52.0
+    },
+    {
+        "slug": "demo-mix-us-shoes-pointed-stiletto-heels",
+        "base": "demo-shoes-pointed-stiletto-heels",
+        "market": "US",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 36.0
+    },
+    {
+        "slug": "demo-mix-us-books-children-s-picture-book-bundle",
+        "base": "demo-books-children-s-picture-book-bundle",
+        "market": "US",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 15.0
+    },
+    {
+        "slug": "demo-mix-us-electronics-10-inch-tablet-with-keyboard-case",
+        "base": "demo-electronics-10-inch-tablet-with-keyboard-case",
+        "market": "US",
+        "origin": "angelpage",
+        "condition": "Like new",
+        "price": 129.0,
+        "compareAtPrice": 150.0
+    },
+    {
+        "slug": "demo-mix-gb-electronics-wireless-over-ear-headphones",
+        "base": "demo-electronics-wireless-over-ear-headphones",
+        "market": "GB",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 71.99,
+        "compareAtPrice": 103.99,
+        "url": "https://www.amazon.co.uk/s?k=wireless+over-ear+headphones"
+    },
+    {
+        "slug": "demo-mix-gb-electronics-black-task-desk-lamp",
+        "base": "demo-electronics-black-task-desk-lamp",
+        "market": "GB",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 19.99,
+        "compareAtPrice": 27.99,
+        "url": "https://www.amazon.co.uk/s?k=LED+desk+lamp"
+    },
+    {
+        "slug": "demo-mix-gb-homeware-pair-of-stoneware-mugs",
+        "base": "demo-homeware-pair-of-stoneware-mugs",
+        "market": "GB",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 17.99,
+        "url": "https://www.amazon.co.uk/s?k=stoneware+mug+set"
+    },
+    {
+        "slug": "demo-mix-gb-electronics-unlocked-smartphone-128-gb",
+        "base": "demo-electronics-unlocked-smartphone-128-gb",
+        "market": "GB",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 135.0,
+        "compareAtPrice": 183.0,
+        "url": "https://www.ebay.co.uk/sch/i.html?_nkw=unlocked+smartphone+128GB"
+    },
+    {
+        "slug": "demo-mix-gb-shoes-suede-chelsea-boots",
+        "base": "demo-shoes-suede-chelsea-boots",
+        "market": "GB",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 46.0,
+        "url": "https://www.ebay.co.uk/sch/i.html?_nkw=suede+chelsea+boots"
+    },
+    {
+        "slug": "demo-mix-gb-jewellery-minimal-leather-watch",
+        "base": "demo-jewellery-minimal-leather-watch",
+        "market": "GB",
+        "origin": "ebay",
+        "condition": "Like new",
+        "price": 35.0,
+        "compareAtPrice": 52.0,
+        "url": "https://www.ebay.co.uk/sch/i.html?_nkw=minimal+leather+strap+watch"
+    },
+    {
+        "slug": "demo-mix-gb-women-belted-trench-coat",
+        "base": "demo-women-belted-trench-coat",
+        "market": "GB",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 58.0,
+        "compareAtPrice": 76.0
+    },
+    {
+        "slug": "demo-mix-gb-bags-leather-crossbody-bag",
+        "base": "demo-bags-leather-crossbody-bag",
+        "market": "GB",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 38.0
+    },
+    {
+        "slug": "demo-mix-gb-homeware-floral-china-teapot",
+        "base": "demo-homeware-floral-china-teapot",
+        "market": "GB",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 15.0
+    },
+    {
+        "slug": "demo-mix-gb-men-denim-trucker-jacket",
+        "base": "demo-men-denim-trucker-jacket",
+        "market": "GB",
+        "origin": "seller",
+        "condition": "Very good",
+        "price": 31.0,
+        "compareAtPrice": 42.0
+    },
+    {
+        "slug": "demo-mix-gb-shoes-pointed-stiletto-heels",
+        "base": "demo-shoes-pointed-stiletto-heels",
+        "market": "GB",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 29.0
+    },
+    {
+        "slug": "demo-mix-gb-books-children-s-picture-book-bundle",
+        "base": "demo-books-children-s-picture-book-bundle",
+        "market": "GB",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 12.0
+    },
+    {
+        "slug": "demo-mix-gb-electronics-10-inch-tablet-with-keyboard-case",
+        "base": "demo-electronics-10-inch-tablet-with-keyboard-case",
+        "market": "GB",
+        "origin": "angelpage",
+        "condition": "Like new",
+        "price": 103.0,
+        "compareAtPrice": 120.0
+    },
+    {
+        "slug": "demo-mix-ca-electronics-wireless-over-ear-headphones",
+        "base": "demo-electronics-wireless-over-ear-headphones",
+        "market": "CA",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 121.99,
+        "compareAtPrice": 175.99,
+        "url": "https://www.amazon.ca/s?k=wireless+over-ear+headphones"
+    },
+    {
+        "slug": "demo-mix-ca-electronics-black-task-desk-lamp",
+        "base": "demo-electronics-black-task-desk-lamp",
+        "market": "CA",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 33.99,
+        "compareAtPrice": 47.99,
+        "url": "https://www.amazon.ca/s?k=LED+desk+lamp"
+    },
+    {
+        "slug": "demo-mix-ca-homeware-pair-of-stoneware-mugs",
+        "base": "demo-homeware-pair-of-stoneware-mugs",
+        "market": "CA",
+        "origin": "amazon",
+        "condition": "New",
+        "price": 29.99,
+        "url": "https://www.amazon.ca/s?k=stoneware+mug+set"
+    },
+    {
+        "slug": "demo-mix-ca-electronics-unlocked-smartphone-128-gb",
+        "base": "demo-electronics-unlocked-smartphone-128-gb",
+        "market": "CA",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 228.0,
+        "compareAtPrice": 309.0,
+        "url": "https://www.ebay.ca/sch/i.html?_nkw=unlocked+smartphone+128GB"
+    },
+    {
+        "slug": "demo-mix-ca-shoes-suede-chelsea-boots",
+        "base": "demo-shoes-suede-chelsea-boots",
+        "market": "CA",
+        "origin": "ebay",
+        "condition": "Very good",
+        "price": 78.0,
+        "url": "https://www.ebay.ca/sch/i.html?_nkw=suede+chelsea+boots"
+    },
+    {
+        "slug": "demo-mix-ca-jewellery-minimal-leather-watch",
+        "base": "demo-jewellery-minimal-leather-watch",
+        "market": "CA",
+        "origin": "ebay",
+        "condition": "Like new",
+        "price": 59.0,
+        "compareAtPrice": 88.0,
+        "url": "https://www.ebay.ca/sch/i.html?_nkw=minimal+leather+strap+watch"
+    },
+    {
+        "slug": "demo-mix-ca-women-belted-trench-coat",
+        "base": "demo-women-belted-trench-coat",
+        "market": "CA",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 97.0,
+        "compareAtPrice": 128.0
+    },
+    {
+        "slug": "demo-mix-ca-bags-leather-crossbody-bag",
+        "base": "demo-bags-leather-crossbody-bag",
+        "market": "CA",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 65.0
+    },
+    {
+        "slug": "demo-mix-ca-homeware-floral-china-teapot",
+        "base": "demo-homeware-floral-china-teapot",
+        "market": "CA",
+        "origin": "charity",
+        "condition": "Very good",
+        "price": 26.0
+    },
+    {
+        "slug": "demo-mix-ca-men-denim-trucker-jacket",
+        "base": "demo-men-denim-trucker-jacket",
+        "market": "CA",
+        "origin": "seller",
+        "condition": "Very good",
+        "price": 53.0,
+        "compareAtPrice": 70.0
+    },
+    {
+        "slug": "demo-mix-ca-shoes-pointed-stiletto-heels",
+        "base": "demo-shoes-pointed-stiletto-heels",
+        "market": "CA",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 49.0
+    },
+    {
+        "slug": "demo-mix-ca-books-children-s-picture-book-bundle",
+        "base": "demo-books-children-s-picture-book-bundle",
+        "market": "CA",
+        "origin": "seller",
+        "condition": "Like new",
+        "price": 20.0
+    },
+    {
+        "slug": "demo-mix-ca-electronics-10-inch-tablet-with-keyboard-case",
+        "base": "demo-electronics-10-inch-tablet-with-keyboard-case",
+        "market": "CA",
+        "origin": "angelpage",
+        "condition": "Like new",
+        "price": 174.0,
+        "compareAtPrice": 202.0
+    }
+]

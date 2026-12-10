@@ -1,6 +1,9 @@
 /**
  * Sample content so the site never looks empty:
  *   - 66 products, 6 in each of the 11 shop categories
+ *   - 39 more showing every way an item is sold, 13 per region (US $, UK £,
+ *     Canada CA$): Amazon, eBay, charity shop, independent seller, Angelpage,
+ *     several with a "was" price (see seed/demo/demo-products-mix.json)
  *   - 44 events, 4 in each of 11 topics (appeals, votes, live sessions, in-person days)
  *   - 9 reels
  *
@@ -8,8 +11,9 @@
  *   npm run seed:demo -- --remove  delete every sample (and nothing else)
  *
  * Everything is flagged `isDemo: true`:
- *   - the site shows a "Sample" label on it
- *   - sample products can't be added to a basket
+ *   - the product page shows a "Sample listing" label
+ *   - sample products can't be added to a basket; sample Amazon/eBay items
+ *     open that store's search, not a specific listing
  *   - sample events can't take donations
  * Samples are posted as Angelpage (the first admin), never in a real
  * charity's name. Images and videos are served by the frontend from

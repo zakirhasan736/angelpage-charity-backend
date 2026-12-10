@@ -11,6 +11,8 @@ const DATA = {
 	products: require("../seed/demo/demo-products.json"),
 	events: require("../seed/demo/demo-events.json"),
 	reels: require("../seed/demo/demo-reels.json"),
+	// one sample of every way an item is sold, per region (see seedMix)
+	mix: require("../seed/demo/demo-products-mix.json"),
 };
 const read = name => DATA[name.replace(/^demo-|\.json$/g, "")];
 const col = name => mongoose.connection.collection(name);
@@ -76,6 +78,72 @@ async function seedProducts(now) {
 			isDemo: true,
 			// newest first across categories, spread over the last three weeks
 			createdAt: new Date(now - ((i * 7) % 66) * 7.5 * 60 * 60 * 1000),
+		});
+		tally[r] += 1;
+	}
+	return tally;
+}
+
+const CURRENCY = { US: "USD", GB: "GBP", CA: "CAD" };
+const STORE_NAME = { amazon: "Amazon", ebay: "eBay" };
+// how sample direct-sale items are labelled (no real charity or person is named)
+const DEMO_SELLER = {
+	charity: { type: "charity", label: "Sample charity shop" },
+	seller: { type: "seller", label: "Sample seller" },
+};
+
+/**
+ * A sample of every way an item can be sold, in each region (US $, UK £,
+ * Canada CA$): Amazon and eBay partner items (link to that store's search),
+ * charity-shop and independent-seller items, and Angelpage items, some with a
+ * "was" price so deal tags show. Details and photos come from the matching
+ * base sample. Sample direct-sale items can't be bought; partner samples open
+ * the store's own search page.
+ */
+async function seedMix(now) {
+	const bases = new Map(read("demo-products.json").map(p => [p.slug, p]));
+	const tally = { created: 0, updated: 0 };
+	for (const [i, m] of DATA.mix.entries()) {
+		const b = bases.get(m.base);
+		if (!b) continue;
+		const price = Number(m.price);
+		const partner = Boolean(STORE_NAME[m.origin]);
+		const r = await upsert("products", {
+			slug: m.slug,
+			name: b.name,
+			brand: partner ? "" : b.brand,
+			category: b.category,
+			subcategory: b.subcategory,
+			condition: m.condition || b.condition,
+			size: b.size,
+			material: b.material,
+			color: b.color,
+			additionalInfo: b.description,
+			price,
+			compareAtPrice: m.compareAtPrice || null,
+			market: m.market,
+			currency: CURRENCY[m.market],
+			charityProfit: partner ? 0 : Math.round(price * CHARITY_SHARE * 100) / 100,
+			sellerSharePercent: 0,
+			sellerProfit: 0,
+			selectedCharityName: "",
+			fulfillmentType: "uk_shipping",
+			sellAreas: [],
+			images: b.images.map((url, k) => ({ url, altText: k === 0 ? b.name : `${b.name}, close-up` })),
+			videos: [],
+			quantity: 1,
+			stockRemaining: 1,
+			status: "LIVE",
+			isArchived: false,
+			checkoutMode: partner ? "affiliate_redirect" : "stripe",
+			affiliateUrl: partner ? m.url : null,
+			affiliateStoreName: partner ? STORE_NAME[m.origin] : null,
+			source: partner ? m.origin : "angelpage",
+			demoOrigin: DEMO_SELLER[m.origin] || null,
+			isPromoted: i % 13 < 2,
+			socialPosting: { facebook: false, instagram: false, tiktok: false, linkedin: false, twitter: false },
+			isDemo: true,
+			createdAt: new Date(now - (i % 13) * 3 * 60 * 60 * 1000),
 		});
 		tally[r] += 1;
 	}
@@ -166,7 +234,11 @@ async function syncDemo({ products = true, events = true, reels = true } = {}) {
 	if (!admin) return { skipped: "no admin account" };
 	const now = Date.now();
 	const out = {};
-	if (products) out.products = await seedProducts(now);
+	if (products) {
+		const base = await seedProducts(now);
+		const mix = await seedMix(now);
+		out.products = { created: base.created + mix.created, updated: base.updated + mix.updated };
+	}
 	if (events) out.events = await seedEvents(now, admin);
 	if (reels) out.reels = await seedReels(now, admin);
 	return out;
@@ -180,16 +252,16 @@ const WEEK = 7 * DAY;
  *   - syncs when the sample data in this build changes (new events, edits)
  *   - refreshes weekly, so sample event dates stay in the future
  * DEMO_CONTENT controls what is synced:
- *   "events,reels" (default) | "all" (also the 66 sample products) | "off"
+ *   "all" (default: sample products of every kind, events, reels) | "events,reels" | "off"
  */
 async function ensureDemoContent(setting = process.env.DEMO_CONTENT) {
-	const value = String(setting || "events,reels").toLowerCase().trim();
+	const value = String(setting || "all").toLowerCase().trim();
 	if (value === "off" || value === "false" || value === "0") return { skipped: "DEMO_CONTENT=off" };
 	const all = value === "all";
 	const kinds = { products: all || value.includes("products"), events: all || value.includes("events"), reels: all || value.includes("reels") };
 	const version = crypto
 		.createHash("sha1")
-		.update(JSON.stringify({ kinds, d: Object.keys(kinds).filter(k => kinds[k]).map(k => DATA[k]) }))
+		.update(JSON.stringify({ kinds, d: Object.keys(kinds).filter(k => kinds[k]).map(k => DATA[k]), mix: kinds.products ? DATA.mix : null }))
 		.digest("hex");
 	const meta = col("appmeta");
 	const current = await meta.findOne({ _id: "demo-content" });
