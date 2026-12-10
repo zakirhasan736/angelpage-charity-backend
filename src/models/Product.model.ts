@@ -14,6 +14,7 @@ export interface IProduct extends Document {
 	price: number;
 	/** regional catalogue this item belongs to, priced in its currency (US/USD, GB/GBP, CA/CAD) */
 	market?: "US" | "GB" | "CA";
+	demoOrigin?: { type?: "charity" | "seller"; label?: string };
 	currency?: "USD" | "GBP" | "CAD";
 	/** the store's "was"/list price, when a feed or seller gives one (deals) */
 	compareAtPrice?: number;
@@ -86,6 +87,11 @@ const productSchema = new Schema<IProduct>(
 		additionalInfo: { type: String, required: false },
 		price: { type: Number, required: false },
 		market: { type: String, enum: ["US", "GB", "CA"], index: true },
+		// sample items only: how a demo direct-sale item is labelled (charity shop / seller)
+		demoOrigin: {
+			type: { type: String, enum: ["charity", "seller"] },
+			label: { type: String },
+		},
 		currency: { type: String, enum: ["USD", "GBP", "CAD"] },
 		compareAtPrice: { type: Number, min: 0 },
 		previousPrice: { type: Number, min: 0 },

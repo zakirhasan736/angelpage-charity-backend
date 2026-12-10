@@ -70,6 +70,11 @@ export function productOrigin(product, ctx = {}) {
 		return { type: "store", label, partner: true, host };
 	}
 
+	// sample direct-sale items say what kind of seller they stand for, without naming anyone real
+	if (product.isDemo && product.demoOrigin?.type) {
+		return { type: product.demoOrigin.type, label: product.demoOrigin.label || "Sample", partner: false };
+	}
+
 	const sellerId = ctx.sellerId || idOf(product.seller);
 	const charityId = idOf(product.charity);
 	const charity = product.charity && typeof product.charity === "object" ? product.charity : null;
@@ -149,7 +154,17 @@ export async function originQuery(raw) {
 				};
 		}
 	});
-	return clauses.length === 1 ? clauses[0] : { $or: clauses };
+	// samples: direct-sale demo items carry their kind in demoOrigin
+	const withDemo = wanted.map((type, k) => {
+		if (type === "charity" || type === "seller") {
+			return { $or: [clauses[k], { ...DIRECT, isDemo: true, "demoOrigin.type": type }] };
+		}
+		if (type === "angelpage") {
+			return { $or: [clauses[k], { ...DIRECT, isDemo: true, seller: { $exists: false }, "demoOrigin.type": { $exists: false } }] };
+		}
+		return clauses[k];
+	});
+	return withDemo.length === 1 ? withDemo[0] : { $or: withDemo };
 }
 
 /** Recently cut prices or a higher "was" price: what the deals pages show. */
